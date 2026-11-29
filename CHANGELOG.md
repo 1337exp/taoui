@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.2.3
+
+A patch: nothing to migrate.
+
+- **`TaoTour`: the lit window no longer lags behind the target while the page scrolls.** The window had a transition on `top / left / width / height` (so that it glides from one step to the next), and the same transition ran on every new position that a wheel scroll or a resize gave it: the page moved at once, the lit window came after it a moment later and "swam" to the place. Now it glides only from one step to the next (the class `tao-tour__hole--glide`, set when the step changes and taken off by the first `scroll` / `resize`), and a step that has to scroll the page to its target does not glide at all: the window follows the target at once. Measured in a real Chrome on the showcase: during a scroll the window stood on the target in every frame. Reported by the owner. `tests/tour.test.ts`.
+
 ## 6.2.2
 
 A patch: nothing to migrate.

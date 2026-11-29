@@ -122,6 +122,17 @@ function measure() {
     rect.value = { top: r.top, left: r.left, width: r.width, height: r.height };
 }
 
+// The lit window glides only from one step to the next. While the page scrolls or resizes it must stand on the target at once:
+// a transition on every new position makes it lag behind and "swim" after the wheel.
+// Освещённое окно плывёт только от шага к шагу. Пока страница прокручивается или меняет размер, оно должно стоять на цели сразу:
+// переход на каждую новую позицию заставляет его отставать и «доплывать» за колесом.
+const glide = ref(false);
+
+function onPageMove() {
+    glide.value = false;
+    onViewportChange();
+}
+
 let frame = 0;
 function onViewportChange() {
     if (frame) {
@@ -140,8 +151,8 @@ function stopWatching() {
     if (typeof window === 'undefined') {
         return;
     }
-    window.removeEventListener('scroll', onViewportChange, true);
-    window.removeEventListener('resize', onViewportChange);
+    window.removeEventListener('scroll', onPageMove, true);
+    window.removeEventListener('resize', onPageMove);
     resizeObserver?.disconnect();
     resizeObserver = null;
     if (frame) {
@@ -175,14 +186,18 @@ async function showStep() {
     }
     const el = resolveTourTarget(step.target);
     targetEl.value = el;
+    glide.value = false;
     if (el) {
         const r = el.getBoundingClientRect();
         const inView = isInView(r, { width: window.innerWidth, height: window.innerHeight }, 8);
         if (!inView) {
             el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: reducedMotion.value ? 'auto' : 'smooth' });
         }
-        window.addEventListener('scroll', onViewportChange, true);
-        window.addEventListener('resize', onViewportChange);
+        // a step that scrolls the page is followed by the window at once; a step that does not, is glided to
+        // шаг, который прокручивает страницу, окно догоняет сразу; шаг без прокрутки — плывёт
+        glide.value = inView;
+        window.addEventListener('scroll', onPageMove, true);
+        window.addEventListener('resize', onPageMove);
         if (typeof ResizeObserver !== 'undefined') {
             resizeObserver = new ResizeObserver(onViewportChange);
             resizeObserver.observe(el);
@@ -221,7 +236,7 @@ function onBlockerPointerDown(event: PointerEvent) {
     <Teleport to="body">
         <div v-if="step" class="tao-tour">
             <div class="tao-tour__blocker" :style="blockerStyle" @pointerdown="onBlockerPointerDown"></div>
-            <div v-if="hasTarget" class="tao-tour__hole" :style="holeStyle" aria-hidden="true"></div>
+            <div v-if="hasTarget" class="tao-tour__hole" :class="{ 'tao-tour__hole--glide': glide }" :style="holeStyle" aria-hidden="true"></div>
             <div v-else class="tao-tour__dim" aria-hidden="true"></div>
             <div
                 ref="cardRef"
@@ -279,6 +294,11 @@ function onBlockerPointerDown(event: PointerEvent) {
     border-radius: var(--tao-radius-control);
     box-shadow: 0 0 0 100vmax var(--tao-color-overlay);
     pointer-events: none;
+}
+
+/* only a change of the step glides; a scroll or a resize must not (the window would lag behind the target) */
+/* плавно только смена шага; прокрутка и ресайз — нет (окно отставало бы от цели) */
+.tao-tour__hole--glide {
     transition:
         top var(--tao-duration-base) var(--tao-ease-base),
         left var(--tao-duration-base) var(--tao-ease-base),
@@ -403,7 +423,7 @@ function onBlockerPointerDown(event: PointerEvent) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tao-tour__hole {
+    .tao-tour__hole--glide {
         transition: none;
     }
 }

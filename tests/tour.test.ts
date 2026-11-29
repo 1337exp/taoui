@@ -76,6 +76,26 @@ describe('TaoTour', () => {
         wrapper.unmount();
     });
 
+    it('the lit window glides to the next step, but follows a scroll or a resize at once (no lag behind the wheel)', async () => {
+        target();
+        const wrapper = mount(TaoTour, { props: base, attachTo: document.body });
+        await nextTick();
+        await nextTick();
+        const hole = () => document.querySelector('.tao-tour__hole')!;
+        expect(hole().classList.contains('tao-tour__hole--glide')).toBe(true);
+        window.dispatchEvent(new Event('scroll'));
+        await nextTick();
+        expect(hole().classList.contains('tao-tour__hole--glide')).toBe(false);
+        // the next step glides again / следующий шаг снова плывёт
+        await wrapper.setProps({ step: { id: 'b', target: '#go', title: 'Next' }, index: 2 });
+        await nextTick();
+        expect(hole().classList.contains('tao-tour__hole--glide')).toBe(true);
+        window.dispatchEvent(new Event('resize'));
+        await nextTick();
+        expect(hole().classList.contains('tao-tour__hole--glide')).toBe(false);
+        wrapper.unmount();
+    });
+
     it('a step without a target (or one that is not on the page) is a card in the middle over a full dim', async () => {
         const wrapper = mount(TaoTour, { props: { step: { id: 'x', title: 'Welcome' }, index: 0, count: 2 }, attachTo: document.body });
         await nextTick();
