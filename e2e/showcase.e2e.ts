@@ -236,6 +236,106 @@ describe('the kit in a real browser', () => {
         await close();
     });
 
+    it('TaoCarousel centered loop: a quick run of clicks never shows the empty end of the copies, never rewinds a set, and the strip is back in the middle set at once', async () => {
+        const { page, close } = await open();
+        await section(page, 'carousel');
+        const result = await page.evaluate(async () => {
+            const root = document.querySelector('.tao-carousel--centered:has(.tao-carousel__toggle)')!;
+            const track = root.querySelector<HTMLElement>('.tao-carousel__track')!;
+            const next = root.querySelector<HTMLElement>('.tao-carousel__nav--next')!;
+            const first = track.children[0] as HTMLElement;
+            const slot = first.getBoundingClientRect().width / (Number.parseFloat(getComputedStyle(first).scale) || 1) + Number.parseFloat(getComputedStyle(track).columnGap);
+            const total = track.children.length / 3;
+            const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+            let min = Infinity;
+            let max = 0;
+            const timer = setInterval(() => {
+                const at = track.scrollLeft / slot;
+                min = Math.min(min, at);
+                max = Math.max(max, at);
+            }, 4);
+            await wait(900);
+            min = Infinity;
+            max = 0;
+            for (let i = 0; i < 70; i += 1) {
+                next.click();
+                await wait(45);
+            }
+            const during = { min, max };
+            const t0 = performance.now();
+            let backAtMiddle = -1;
+            while (performance.now() - t0 < 1500) {
+                const at = track.scrollLeft / slot;
+                if (at >= total && at < 2 * total && Math.abs(at - Math.round(at)) < 0.01) {
+                    backAtMiddle = performance.now() - t0;
+                    break;
+                }
+                await wait(8);
+            }
+            clearInterval(timer);
+            return { during, backAtMiddle, total, n: track.children.length };
+        });
+        // the strip stays within half a set of the middle set all the time (never near the empty ends of the copies, never a rewind
+        // through a whole set: the way out of it is a hop by a whole set, a single frame that looks like nothing)
+        // лента всё время в пределах полунабора от среднего набора (не у пустых краёв копий и без перемотки целого набора:
+        // выход из него — прыжок на целый набор в один кадр, который не виден)
+        expect(result.during.min, JSON.stringify(result)).toBeGreaterThan(result.total / 2 - 0.1);
+        expect(result.during.max, JSON.stringify(result)).toBeLessThan(result.total * 2.5 + 0.1);
+        expect(result.backAtMiddle, JSON.stringify(result)).toBeGreaterThanOrEqual(0);
+        expect(result.backAtMiddle, JSON.stringify(result)).toBeLessThan(900);
+        await close();
+    });
+
+    it('TaoCarousel autoplay: a strip that was moved by hand and came back to the same slide starts the clock again, and no fill runs while it moves', async () => {
+        const { page, close } = await open();
+        await section(page, 'carousel');
+        const track = page.locator('.tao-carousel--centered:has(.tao-carousel__toggle) .tao-carousel__track');
+        await track.scrollIntoViewIfNeeded();
+        // the fill of the current dot, in ms of its animation; null: there is none
+        const clock = () =>
+            page.evaluate(() => {
+                const fill = document.querySelector('.tao-carousel--centered:has(.tao-carousel__toggle) .tao-carousel__dot--active .tao-carousel__fill');
+                return fill ? Number(fill.getAnimations()[0]?.currentTime ?? 0) : null;
+            });
+        // the fill is a window under the pointer later: keep the pointer away so the hover does not pause it
+        await page.mouse.move(5, 5);
+        // wait for a fill that has run for a second (the interval is 2.5 s, so there is time left to move the strip)
+        let before: number | null = null;
+        for (let i = 0; i < 60 && !(before !== null && before > 900 && before < 1500); i += 1) {
+            await page.waitForTimeout(100);
+            before = await clock();
+        }
+        expect(before).not.toBeNull();
+        expect(before!).toBeGreaterThan(900);
+        // a small drag of the strip with the mouse and back to the same slide
+        const box = (await track.boundingBox())!;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(box.x + box.width / 2, y);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 - 40, y, { steps: 4 });
+        await page.mouse.move(box.x + box.width / 2 - 20, y, { steps: 3 });
+        // while the pointer holds the strip and it is moved: no fill
+        expect(await clock()).toBeNull();
+        const dotIndex = () => page.evaluate(() => [...document.querySelectorAll('.tao-carousel--centered:has(.tao-carousel__toggle) .tao-carousel__dot')].findIndex((d) => d.classList.contains('tao-carousel__dot--active')));
+        const slide = await dotIndex();
+        // let go without a throw (the pointer stood still): the strip goes back to the slide it left
+        // отпускаем без броска (указатель стоял): лента возвращается на слайд, с которого уехала
+        await page.waitForTimeout(250);
+        await page.mouse.up();
+        await page.mouse.move(5, 5);
+        // the first reading of a fill after the strip stopped: it starts from nothing, not on from the second it had
+        // первое показание заливки после остановки ленты: она начинается с нуля, а не продолжает с набранной секунды
+        let after: number | null = null;
+        for (let i = 0; i < 60 && after === null; i += 1) {
+            await page.waitForTimeout(40);
+            after = await clock();
+        }
+        expect(await dotIndex()).toBe(slide);
+        expect(after).not.toBeNull();
+        expect(after!).toBeLessThan(300);
+        await close();
+    });
+
     it('contrast: every rated pair of the page passes (no danger badge outside of the teaching table)', async () => {
         const { page, close } = await open();
         await section(page, 'a11y');

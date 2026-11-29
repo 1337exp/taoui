@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.2.2
+
+A patch: nothing to migrate.
+
+- **`TaoCarousel` `centered loop`: after a quick run of clicks the strip no longer ends at an empty place after the last slide.** A cycle draws the slides three times and brings the strip back to the middle set only at `scrollend`; a quick run of arrows / keys / dots keeps the scroll going, so the strip walked into the last copy, stood there with nothing after the last «9» (or, at the end of the copies, rewound a whole set backwards), and the jump back came only when the browser sent `scrollend`, which after interrupted smooth scrolls is seconds late. Now the strip is brought to the middle set (a jump by whole sets, not seen) **before every move** (`goTo`: the arrows, the keys, the dots, the autoplay), **on release of a drag** (so a throw starts from the middle), **on the way** when a wheel or a mouse drag goes round (as soon as the strip is half a set outside of the middle one), and **a move ends by a short silence of the scroll as well as by `scrollend`** (150 ms), so the end of a move no longer waits for an event that comes late or never (older Safari). Found by the owner on the cycle demo. `cycleShift` in `src/carousel.ts`, `tests/carousel.parts.test.ts`; in a real Chrome `e2e/showcase.e2e.ts` (the strip stayed within [9, 25.8] of 27 slides before, an end 1 slide from the last one; now within half a set of the middle one).
+- **`TaoCarousel` `autoplay`: the clock does not run while the strip moves, and a move that came back to the same slide starts it from nothing.** The fill was restarted only when the *index* changed, so a drag (or a wheel, a swipe) that left the slide and came back to the same one went on counting from where it stood, as if the strip had not moved; and while a strip was being dragged or still gliding the current dot showed a fill frozen in the middle. Now any scroll of the strip takes the fill away (the current mark is the empty track, as at the start of an interval; the pause button stays), and when the strip has stopped (`scrollend` or 150 ms of silence, and not while a finger or the mouse is on it or it glides) a new fill starts from zero. `indicator="progress"` is an empty bar while the strip moves (the position is shown only without autoplay, as before). `tests/carousel.test.ts`, `e2e/showcase.e2e.ts`.
+
 ## 6.2.1
 
 A patch: nothing to migrate.

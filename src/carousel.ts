@@ -93,6 +93,28 @@ export function cycleTarget(at: number, home: number, base: number, total: numbe
     return target;
 }
 
+/**
+ * By how many slides (always a whole number of sets) a cycle has to be moved to stand in its middle set again. The strip is at `slot`
+ * (scrollLeft in slides), the middle set is `[base, base + total)`. `slack` is how far outside it the strip may stay: inside
+ * `[base - slack, base + total + slack]` nothing moves (0 = always the middle set). A set is the same picture as its copies, so the
+ * jump is not seen.
+ * На сколько слайдов (всегда целое число наборов) надо сдвинуть цикл, чтобы он снова стоял в среднем наборе. Лента на `slot`
+ * (scrollLeft в слайдах), средний набор `[base, base + total)`. `slack` — на сколько можно выйти за него: внутри
+ * `[base - slack, base + total + slack]` ничего не двигается (0 — всегда средний набор). Набор выглядит как его копии, прыжок не виден.
+ */
+export function cycleShift(slot: number, base: number, total: number, slack = 0): number {
+    if (total <= 0) {
+        return 0;
+    }
+    if (slot >= base - slack - 0.01 && slot < base + total) {
+        return 0;
+    }
+    if (slack > 0 && slot >= base + total && slot <= base + total + slack + 0.01) {
+        return 0;
+    }
+    return -Math.floor((slot - base) / total) * total;
+}
+
 /** How far a slide stands from the middle one in `centered` (0 … 2 slides); the CSS turns it into a scale and a fade. / Как далеко слайд от среднего (0 … 2). */
 export function centerDistance(slide: number, at: number): number {
     return Math.min(Math.abs(slide - at), 2);

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import TaoIcon from './TaoIcon.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
-import { centerDistance, cycleTarget, nearestSlide, wantedCopies } from '../carousel';
+import { centerDistance, cycleShift, cycleTarget, nearestSlide, wantedCopies } from '../carousel';
 import { useCarouselGlide } from '../carouselGlide';
 import { useCarouselPause } from '../carouselPause';
 import { usePointerDrag } from '../primitives/usePointerDrag';
@@ -29,8 +29,12 @@ const props = withDefaults(
         controls?: boolean;
         /**
          * Time per slide in ms. 0 — off. The current indicator fills over this time and the slide changes when it is full.
-         * Pauses on hover, keyboard focus, touch / drag and a hidden tab; off with reduced motion.
+         * Pauses on hover, keyboard focus, touch / drag and a hidden tab; off with reduced motion. While the strip moves (by hand, a key,
+         * an arrow, a dot, the wheel, a glide) there is no fill at all, and the clock starts from nothing when the strip rests,
+         * even on the slide it left.
          * Время на слайд в мс. 0 — выключено. Текущий индикатор заливается за это время, по заполнении слайд меняется.
+         * Пока лента движется (рукой, клавишей, стрелкой, точкой, колёсиком, инерцией), заливки нет совсем, а часы начинаются с нуля,
+         * когда лента встала, даже на том слайде, с которого уехала.
          */
         autoplay?: number;
         /**
@@ -117,6 +121,9 @@ const drag = usePointerDrag({
         dragMoved = Math.max(dragMoved, Math.abs(dx));
         glide.record(event.clientX);
         track.value.scrollLeft = dragStartScroll - dx;
+        // a long drag round a cycle never reaches the end of the copies: the strip hops by whole sets under the pointer
+        // долгая протяжка по кругу не упирается в край копий: лента прыгает на целые наборы под указателем
+        dragStartScroll += shiftCycle(0.5);
     },
     // released: the click that follows the drag is still guarded; any other ending clears the guard
     // отпустили: клик, идущий за протяжкой, ещё под охраной; любой другой конец снимает охрану
@@ -147,7 +154,20 @@ let dragStartX = 0;
 let dragStartScroll = 0;
 let dragMoved = 0;
 let scrollFrame = 0;
-let settleTimer = 0;
+/** Fires when the strip has not scrolled for a while: the end of a move, with or without `scrollend`. / Срабатывает, когда лента давно не прокручивалась: конец движения, с `scrollend` или без. */
+let idleTimer = 0;
+const IDLE_MS = 150;
+/** A finger is on the strip: the browser moves it, we do not touch `scrollLeft`. / Палец на ленте: её ведёт браузер, `scrollLeft` не трогаем. */
+let touching = false;
+/** Where our own jump by whole sets left the strip: its `scroll` event is an echo, not a move. / Где наш прыжок на целые наборы оставил ленту: его `scroll` — эхо, не движение. */
+let jumpedTo: number | null = null;
+/**
+ * The strip is moving (it scrolled a moment ago): by hand, a key, an arrow, a dot, the wheel, a glide. The clock of the autoplay does
+ * not run then: the slide the strip stops on is not known yet, and a move that comes back to the same slide is still a move.
+ * Лента движется (прокручивалась только что): рукой, клавишей, стрелкой, точкой, колёсиком, инерцией. Часы автопрокрутки тогда не идут:
+ * слайд, на котором лента встанет, ещё не известен, а ход, вернувшийся на тот же слайд, всё равно ход.
+ */
+const moving = ref(false);
 
 const view = computed(() => Math.max(1, Math.round(props.perView)));
 // centered: one slide is current, so a step is one slide however many are in view / по центру шаг — один слайд
@@ -170,6 +190,9 @@ const armed = computed(
         count.value > step.value &&
         (props.loop || index.value < lastIndex.value),
 );
+// the clock itself: only while the strip rests (a fill that stopped in the middle of a move would go on from a stale place)
+// сами часы: только пока лента стоит (заливка, остановленная посреди хода, пошла бы дальше с устаревшего места)
+const ticking = computed(() => armed.value && !moving.value);
 const showToggle = computed(() => props.pausable && mounted.value && props.autoplay > 0 && !reducedMotion.value && count.value > step.value);
 // the built-in indicator draws the fill; without one a hidden timer element keeps the time
 const fillVisible = computed(() => showIndicator.value);
@@ -231,26 +254,44 @@ function syncClones() {
  * Цикл стоит в среднем наборе: после движения, закончившегося в копии, лента прыгает на целые наборы — выглядит так же.
  */
 function recenterCycle() {
-    const el = track.value;
-    if (!cyclic.value || !el || dragging.value || gliding.value) {
+    if (dragging.value || gliding.value) {
         return;
+    }
+    shiftCycle(0);
+}
+
+/**
+ * Moves a cycle by whole sets, so that it stands in the middle set (`slack` is a share of a set the strip may stay out of it:
+ * 0 — never, 0.5 — half a set on each side). Returns how many pixels it moved. The jump is not seen: a set is the same picture.
+ * Двигает цикл на целые наборы, чтобы он стоял в среднем наборе (`slack` — доля набора, на которую можно выйти из него: 0 — нельзя,
+ * 0.5 — полнабора в обе стороны). Возвращает, на сколько пикселей сдвинул. Прыжка не видно: набор — та же картинка.
+ */
+function shiftCycle(slack: number) {
+    const el = track.value;
+    if (!cyclic.value || !el) {
+        return 0;
     }
 
     const { width, gap, total } = metrics();
+    const pitch = width + gap;
     if (width <= 0 || total <= 0) {
-        return;
+        return 0;
     }
 
-    const slot = Math.round(el.scrollLeft / (width + gap));
-    const home = base.value + (((slot % total) + total) % total);
-    if (home !== slot) {
-        el.scrollLeft += (home - slot) * (width + gap);
-        // The jump happens in `scrollend`, after this frame's scroll events: its own `scroll` comes a frame later, and that
-        // frame would draw the slides in their new places with the old scale and fade. Write the distances now.
-        // Прыжок идёт в `scrollend`, после scroll-событий этого кадра: свой `scroll` придёт кадром позже, и этот кадр
-        // нарисовал бы слайды на новых местах со старым масштабом и бледностью (мерцание). Пишем расстояния сразу.
-        updateFocus();
+    const shift = cycleShift(el.scrollLeft / pitch, base.value, total, slack * total);
+    if (shift === 0) {
+        return 0;
     }
+
+    const before = el.scrollLeft;
+    el.scrollLeft += shift * pitch;
+    jumpedTo = el.scrollLeft;
+    // The jump happens between frames: its own `scroll` comes a frame later, and that frame would draw the slides in their new
+    // places with the old scale and fade. Write the distances now.
+    // Прыжок идёт между кадрами: свой `scroll` придёт кадром позже, и этот кадр нарисовал бы слайды на новых местах со старым
+    // масштабом и бледностью (мерцание). Пишем расстояния сразу.
+    updateFocus();
+    return el.scrollLeft - before;
 }
 
 /**
@@ -331,6 +372,11 @@ function goTo(next: number, instant = false) {
     }
 
     if (cyclic.value && total > 1) {
+        // Start from the middle set: a strip left in a copy by a quick run of clicks would find no copy ahead and rewind through the
+        // whole set (or stand at the empty end until the scroll ends). The jump by whole sets is not seen.
+        // Начинаем из среднего набора: лента, оставленная в копии быстрой чередой кликов, не нашла бы копии впереди и перематывала бы
+        // весь набор (или стояла у пустого края, пока прокрутка не кончится). Прыжок на целые наборы не виден.
+        shiftCycle(0);
         // the nearest copy of the slide: forward from the last one is the first one, with no rewind
         // ближайшая копия слайда: вперёд от последнего — первый, без перемотки
         const slot = width + gap;
@@ -369,29 +415,55 @@ function goTo(next: number, instant = false) {
 
 /** The fill animation ended: time for the next slide. / Заливка закончилась: пора на следующий слайд. */
 function onFillEnd() {
-    if (armed.value && !paused.value) {
+    if (ticking.value && !paused.value) {
         goTo(index.value + step.value);
     }
 }
 
 function onScroll() {
+    const el = track.value;
+    if (jumpedTo !== null && el && Math.abs(el.scrollLeft - jumpedTo) < 1) {
+        // the echo of our own jump by whole sets: the picture did not change, nothing moved
+        // эхо нашего прыжка на целые наборы: картинка не изменилась, ничего не двигалось
+        jumpedTo = null;
+        return;
+    }
+
+    jumpedTo = null;
     updateFocus();
+    if (!moving.value) {
+        // a new move: the fill starts from nothing when the strip stops, even if it stops on the slide it left
+        // новый ход: заливка начнётся с нуля, когда лента встанет, даже на тот слайд, с которого уехала
+        moving.value = true;
+        fillEpoch.value += 1;
+    }
+
+    // `scrollend` can come seconds late after quick moves (or never: older Safari), so the end of a move is a short silence as well
+    // `scrollend` после быстрых ходов бывает с опозданием в секунды (или не приходит: старый Safari), поэтому конец хода ещё и короткая тишина
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(onIdle, IDLE_MS);
     if (dragging.value || gliding.value) {
         return;
     }
 
+    // wheel or touch round a cycle: before the copies run out, hop back to the middle set
+    // колёсико или палец по кругу: пока копии не кончились, прыгаем назад в средний набор
+    if (!touching) {
+        shiftCycle(0.5);
+    }
+
     cancelAnimationFrame(scrollFrame);
     scrollFrame = requestAnimationFrame(() => setIndex(nearestIndex()));
-
-    // No scrollend (older Safari): treat a short pause as the end. / Нет scrollend — конец по короткой паузе.
-    if (!supportsScrollEnd()) {
-        window.clearTimeout(settleTimer);
-        settleTimer = window.setTimeout(settle, 150);
-    }
 }
 
-function supportsScrollEnd() {
-    return typeof window !== 'undefined' && 'onscrollend' in window;
+function onIdle() {
+    idleTimer = 0;
+    if (dragging.value || gliding.value || touching) {
+        // still held or still gliding: ask again later / ещё держат или катится: спросим позже
+        idleTimer = window.setTimeout(onIdle, IDLE_MS);
+        return;
+    }
+    settle();
 }
 
 /**
@@ -401,10 +473,21 @@ function supportsScrollEnd() {
  * полоса мягко доезжает до ближайшей целой карточки. На таче — родной snap, см. CSS.
  */
 function settle() {
-    window.clearTimeout(settleTimer);
+    window.clearTimeout(idleTimer);
+    idleTimer = 0;
+    // a finger, a drag or a glide still moves the strip: its own end comes later, and the silence is checked again then (the last
+    // frame of a glide can write the same `scrollLeft` and send no `scroll`)
+    // палец, протяжка или инерция ещё ведут ленту: свой конец будет позже, тишину проверим снова (последний кадр инерции может
+    // записать тот же `scrollLeft` и не послать `scroll`)
+    if (dragging.value || gliding.value || touching) {
+        idleTimer = window.setTimeout(onIdle, IDLE_MS);
+        return;
+    }
+
+    moving.value = false;
     recenterCycle();
     const el = track.value;
-    if (!el || dragging.value || gliding.value || getComputedStyle(el).scrollSnapType !== 'none') {
+    if (!el || getComputedStyle(el).scrollSnapType !== 'none') {
         return;
     }
 
@@ -427,12 +510,30 @@ function onUserScrollInput() {
     }
 }
 
+function onTouchStart() {
+    touching = true;
+    onUserScrollInput();
+}
+
+function onTouchEnd() {
+    touching = false;
+    // the fling that follows keeps scrolling and the silence is counted from its last event; a tap that moved nothing ends here
+    // бросок после отпускания ещё прокручивает ленту, тишина считается от его последнего события; касание без движения кончается здесь
+    if (moving.value) {
+        window.clearTimeout(idleTimer);
+        idleTimer = window.setTimeout(onIdle, IDLE_MS);
+    }
+}
+
 /** After the drag: the strip glides on from the speed it was let go at. / После протяжки: полоса катится дальше с той скоростью, с какой её отпустили. */
 function finishDrag(keepClickGuard: boolean) {
     if (!keepClickGuard) {
         dragMoved = 0;
     }
 
+    // the glide starts from the middle set, so a throw never runs into the empty end of the copies
+    // инерция стартует из среднего набора, поэтому бросок не упрётся в пустой край копий
+    recenterCycle();
     const el = track.value;
     const velocity = glide.releaseVelocity();
     if (el) {
@@ -523,7 +624,7 @@ watch(
 onBeforeUnmount(() => {
     resizeObserver?.disconnect();
     glide.cancel();
-    window.clearTimeout(settleTimer);
+    window.clearTimeout(idleTimer);
     cancelAnimationFrame(scrollFrame);
 });
 </script>
@@ -566,7 +667,9 @@ onBeforeUnmount(() => {
                 @scroll="onScroll"
                 @scrollend="settle"
                 @wheel.passive="onUserScrollInput"
-                @touchstart.passive="onUserScrollInput"
+                @touchstart.passive="onTouchStart"
+                @touchend.passive="onTouchEnd"
+                @touchcancel.passive="onTouchEnd"
                 @keydown="onKeydown"
                 v-on="drag.events"
                 @click.capture="onClickCapture"
@@ -599,14 +702,14 @@ onBeforeUnmount(() => {
                 <div v-if="showIndicator" class="tao-carousel__indicator" :class="`tao-carousel__indicator--${indicator}`" role="group" :aria-label="l10n.dotsLabel">
                     <div v-if="indicator === 'progress'" class="tao-carousel__bar">
                         <span
-                            v-if="armed"
+                            v-if="ticking"
                             :key="fillEpoch"
                             class="tao-carousel__fill"
                             :class="{ 'tao-carousel__fill--paused': paused }"
                             :style="fillStyle"
                             @animationend="onFillEnd"
                         />
-                        <span v-else class="tao-carousel__position" :style="{ transform: `scaleX(${progressRatio})` }" />
+                        <span v-else-if="!armed" class="tao-carousel__position" :style="{ transform: `scaleX(${progressRatio})` }" />
                     </div>
                     <template v-else>
                         <button
@@ -622,7 +725,7 @@ onBeforeUnmount(() => {
                             <slot name="dot" :active="n - 1 === index" :index="n - 1" :go="() => goTo(n - 1)">
                                 <span class="tao-carousel__pip" :class="{ 'tao-carousel__pip--filling': n - 1 === index && armed }">
                                     <span
-                                        v-if="n - 1 === index && armed"
+                                        v-if="n - 1 === index && ticking"
                                         :key="fillEpoch"
                                         class="tao-carousel__fill"
                                         :class="{ 'tao-carousel__fill--paused': paused }"
@@ -650,6 +753,7 @@ onBeforeUnmount(() => {
             <!-- no built-in indicator to fill (none, or your own `dots` slot): an invisible one keeps the time -->
             <span v-if="armed && (!fillVisible || $slots.dots !== undefined)" class="tao-carousel__timer" aria-hidden="true">
                 <span
+                    v-if="ticking"
                     :key="fillEpoch"
                     class="tao-carousel__fill"
                     :class="{ 'tao-carousel__fill--paused': paused }"

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { defineComponent, nextTick, ref } from 'vue';
-import { centerDistance, cycleTarget, nearestSlide, wantedCopies } from '../src/carousel';
+import { centerDistance, cycleShift, cycleTarget, nearestSlide, wantedCopies } from '../src/carousel';
 import { useCarouselGlide } from '../src/carouselGlide';
 import { useCarouselPause } from '../src/carouselPause';
 
@@ -56,6 +56,37 @@ describe('cycleTarget', () => {
         expect(cycleTarget(9.2, 0, 5, 5, 3, false)).toBe(10); // forward from the last slide: the first of the next set
         expect(cycleTarget(5.2, 4, 5, 5, 3, false)).toBe(4); // back from the first: the last of the previous set
         expect(cycleTarget(7, 2, 5, 5, 3, false)).toBe(7);
+    });
+});
+
+describe('cycleShift', () => {
+    // 9 real slides, 3 sets: the middle set is [9, 18)
+    it('does not move a strip that stands in the middle set', () => {
+        expect(cycleShift(9, 9, 9)).toBe(0);
+        expect(cycleShift(13.4, 9, 9)).toBe(0);
+        expect(cycleShift(17.99, 9, 9)).toBe(0);
+    });
+
+    it('moves a strip from a copy to the same slide of the middle set, by whole sets', () => {
+        expect(cycleShift(19, 9, 9)).toBe(-9); // the 20th is a copy of the 2nd
+        expect(cycleShift(3.25, 9, 9)).toBe(9);
+        expect(cycleShift(26, 9, 9)).toBe(-9);
+        expect(cycleShift(0, 9, 9)).toBe(9);
+        // more sets: five of them, the middle one is [18, 27)
+        expect(cycleShift(2, 18, 9)).toBe(18);
+        expect(cycleShift(40, 18, 9)).toBe(-18);
+    });
+
+    it('with slack a strip may stand outside of the middle set up to that far, and is moved beyond it', () => {
+        expect(cycleShift(5, 9, 9, 4.5)).toBe(0); // 4 before the middle set
+        expect(cycleShift(4.5, 9, 9, 4.5)).toBe(0); // exactly the edge
+        expect(cycleShift(4.4, 9, 9, 4.5)).toBe(9);
+        expect(cycleShift(22, 9, 9, 4.5)).toBe(0);
+        expect(cycleShift(22.6, 9, 9, 4.5)).toBe(-9);
+    });
+
+    it('does nothing without slides', () => {
+        expect(cycleShift(5, 0, 0)).toBe(0);
     });
 });
 

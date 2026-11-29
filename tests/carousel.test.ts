@@ -109,6 +109,73 @@ describe('TaoCarousel autoplay as a fill', () => {
     });
 });
 
+describe('TaoCarousel autoplay while the strip moves', () => {
+    const track = (w: ReturnType<typeof mount>) => w.find('.tao-carousel__track');
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    it('a scroll takes the fill away (the clock does not run on a moving strip) and the strip at rest starts a new one', async () => {
+        const w = await make({ indicator: 'dots', autoplay: 1000 });
+        const before = fills(w)[0]!.element;
+        await track(w).trigger('scroll');
+        await nextTick();
+        expect(fills(w)).toHaveLength(0);
+        // the current mark is still the empty track, the dot does not turn into a full pill, and the pause button stays
+        expect(w.findAll('.tao-carousel__dot')[0]!.find('.tao-carousel__pip').classes()).toContain('tao-carousel__pip--filling');
+        expect(w.find('.tao-carousel__toggle').exists()).toBe(true);
+        await wait(250);
+        await nextTick();
+        expect(fills(w)).toHaveLength(1);
+        // a new element: the animation starts from nothing even though the strip is on the same slide
+        expect(fills(w)[0]!.element).not.toBe(before);
+        expect(w.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('scrollend ends the move at once, without waiting for the silence', async () => {
+        const w = await make({ indicator: 'dots', autoplay: 1000 });
+        await track(w).trigger('scroll');
+        await nextTick();
+        expect(fills(w)).toHaveLength(0);
+        await track(w).trigger('scrollend');
+        await nextTick();
+        expect(fills(w)).toHaveLength(1);
+    });
+
+    it('an end of the fill that arrives during a move does nothing', async () => {
+        const w = await make({ indicator: 'dots', autoplay: 1000 });
+        const fill = fills(w)[0]!;
+        await track(w).trigger('scroll');
+        await fill.trigger('animationend');
+        expect(w.emitted('update:modelValue')).toBeUndefined();
+    });
+
+    it('progress and the invisible timer give their fill up too', async () => {
+        const bar = await make({ indicator: 'progress', autoplay: 1000 });
+        await track(bar).trigger('scroll');
+        await nextTick();
+        expect(bar.find('.tao-carousel__bar .tao-carousel__fill').exists()).toBe(false);
+        // the bar does not fall back to the position while autoplay is armed
+        expect(bar.find('.tao-carousel__position').exists()).toBe(false);
+        const timer = await make({ autoplay: 1000 });
+        await track(timer).trigger('scroll');
+        await nextTick();
+        expect(timer.find('.tao-carousel__timer').exists()).toBe(true);
+        expect(timer.findAll('.tao-carousel__fill')).toHaveLength(0);
+    });
+
+    it('a finger on the strip keeps the move going until it is lifted', async () => {
+        const w = await make({ indicator: 'dots', autoplay: 1000 });
+        await track(w).trigger('touchstart');
+        await track(w).trigger('scroll');
+        await wait(300);
+        await nextTick();
+        expect(fills(w)).toHaveLength(0);
+        await track(w).trigger('touchend');
+        await wait(300);
+        await nextTick();
+        expect(fills(w)).toHaveLength(1);
+    });
+});
+
 describe('TaoCarousel pauses', () => {
     it('hover pauses the fill, leaving resumes it', async () => {
         const w = await make({ indicator: 'dots', autoplay: 1000 });
