@@ -162,6 +162,16 @@ describe('TaoCarousel autoplay while the strip moves', () => {
         expect(timer.findAll('.tao-carousel__fill')).toHaveLength(0);
     });
 
+    it('a finger that never lifts (the window loses the focus, a system gesture) does not stop the clock for good', async () => {
+        const w = await make({ indicator: 'dots', autoplay: 1000 });
+        await track(w).trigger('touchstart');
+        await track(w).trigger('scroll');
+        window.dispatchEvent(new Event('blur'));
+        await wait(300);
+        await nextTick();
+        expect(fills(w)).toHaveLength(1);
+    });
+
     it('a finger on the strip keeps the move going until it is lifted', async () => {
         const w = await make({ indicator: 'dots', autoplay: 1000 });
         await track(w).trigger('touchstart');
@@ -333,6 +343,34 @@ describe('TaoCarousel centered', () => {
         // from 7 (the 17th) the shortest way to 1 is forward through the end, the copy of 1 that is the 20th: 3 slides, not 6 back
         await w.findAll('.tao-carousel__dot')[1]!.trigger('click');
         expect(scrollTo).toHaveBeenCalledWith({ left: 1900, behavior: 'smooth' });
+    });
+
+    it('a move starts from the middle set: a click on a strip that stands in a copy does not rewind through the copies', async () => {
+        const { w, scrollTo, track } = await cycle();
+        track.scrollLeft = 2300; // the 24th: a copy of slide 5, three places from the empty end
+        scrollTo.mockClear();
+        await w.find('.tao-carousel__nav--next').trigger('click');
+        // from the copy of slide 5 the strip is first put on the real slide 5 (the 15th), then goes to slide 1 by the nearest copy
+        // (the 10th, a rewind of 5 is the shortest way here); never to a place in the outer copies
+        const left = (scrollTo.mock.calls.at(-1)![0] as ScrollToOptions).left!;
+        expect(left).toBeGreaterThanOrEqual(450);
+        expect(left).toBeLessThanOrEqual(1350);
+    });
+
+    it('a strip that stopped in a copy comes back to the real set after a short silence, without waiting for scrollend', async () => {
+        const { w, track } = await cycle();
+        track.scrollLeft = 1900; // the 20th: a copy of slide 1
+        await w.find('.tao-carousel__track').trigger('scroll');
+        expect(track.scrollLeft).toBe(1900); // still moving: nothing is moved under it yet... (inside half a set)
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(track.scrollLeft).toBe(1000);
+    });
+
+    it('a strip that has run out of the middle set by more than half a set hops back at once, while it still moves', async () => {
+        const { w, track } = await cycle();
+        track.scrollLeft = 2400; // the 25th: beyond half a set (4.5) past the middle set
+        await w.find('.tao-carousel__track').trigger('scroll');
+        expect(track.scrollLeft).toBe(1500); // the same picture: 6 of 9 in the middle set
     });
 
     it('a strip that stopped in a copy jumps back to the real set, to the same slide', async () => {

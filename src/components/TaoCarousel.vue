@@ -9,6 +9,7 @@ import { clamp } from '../primitives/number';
 import { useLocaleText } from '../locale';
 import { useReducedMotion } from '../primitives/useReducedMotion';
 import { warnRemoved } from '../deprecate';
+import { listenFocusLoss } from '../focusLoss';
 
 defineOptions({ name: 'TaoCarousel' });
 // 5.x names the parent may still pass: said once in dev, since an untyped template shows no error / имена из 5.x, которые родитель мог оставить: один раз в dev, шаблон без типов ошибки не покажет
@@ -608,7 +609,16 @@ function onTrackResize() {
     updateFocus();
 }
 
+// a finger whose `touchend` never comes (Alt-Tab, a system gesture, the window loses the focus) is not on the strip any more
+// палец, чей `touchend` не пришёл (Alt-Tab, системный жест, окно потеряло фокус), на ленте больше не лежит
+let stopFocusLoss: (() => void) | undefined;
+
 onMounted(() => {
+    stopFocusLoss = listenFocusLoss(() => {
+        if (touching) {
+            onTouchEnd();
+        }
+    });
     refreshCount();
     mounted.value = true;
     nextTick(() => {
@@ -639,6 +649,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+    stopFocusLoss?.();
     resizeObserver?.disconnect();
     glide.cancel();
     window.clearTimeout(idleTimer);
