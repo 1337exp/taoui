@@ -75,6 +75,14 @@ describe('carousel glide', () => {
         expect(glideTarget(20, -5, pitch, max)).toBe(0);
     });
 
+    it('a cycle has no ends: with bounded = false a throw goes as far as its speed says, past 0 and past the last place', () => {
+        expect(glideTarget(950, 5, pitch, max, false)).toBeGreaterThan(max);
+        expect(glideTarget(20, -5, pitch, max, false)).toBeLessThan(0);
+        // still on a whole slide, and the flick still moves at least one
+        expect(glideTarget(130, 1, pitch, max, false) % pitch).toBe(0);
+        expect(glideTarget(100, FLICK_SPEED + 0.01, pitch, max, false)).toBeGreaterThanOrEqual(200);
+    });
+
     it('keeps the release speed and settles calmly from rest', () => {
         // ease-out cubic starts at 3·distance/duration → 3·300/1 = 900ms, capped
         expect(glideDuration(300, 1)).toBe(900);

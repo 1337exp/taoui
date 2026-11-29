@@ -110,7 +110,7 @@ describe('useCarouselGlide', () => {
         vi.unstubAllGlobals();
     });
 
-    function make(reduced = false) {
+    function make(reduced = false, extra: { cyclic?: () => boolean; wrap?: () => number } = {}) {
         const el = document.createElement('div');
         Object.defineProperty(el, 'scrollWidth', { value: 1000 });
         Object.defineProperty(el, 'clientWidth', { value: 200 });
@@ -123,9 +123,43 @@ describe('useCarouselGlide', () => {
             nearest: (left = el.scrollLeft) => Math.round(left / 100),
             setIndex,
             recenter,
+            ...extra,
         });
         return { el, glide, setIndex, recenter };
     }
+
+    it('a cycle throw is not stopped by the ends of the strip and hops by whole sets on the way', () => {
+        // the strip is 1000 wide in a 200 frame (it ends at 800); a set is 600 and the cycle hops before the end
+        const hops: number[] = [];
+        const holder: { el?: HTMLElement } = {};
+        const { el, glide } = make(false, {
+            cyclic: () => true,
+            wrap: () => {
+                if (holder.el!.scrollLeft > 700) {
+                    holder.el!.scrollLeft -= 600;
+                    hops.push(-600);
+                    return -600;
+                }
+                return 0;
+            },
+        });
+        holder.el = el;
+        el.scrollLeft = 400;
+        const to = glide.target(400, 5); // not kept inside [0, 800]
+        expect(to).toBeGreaterThan(800);
+        let top = 0;
+        glide.glide(to, 5);
+        for (let i = 0; i < 80; i += 1) {
+            vi.advanceTimersByTime(16);
+            top = Math.max(top, el.scrollLeft);
+        }
+        vi.advanceTimersByTime(1000);
+        // it never stood beyond one frame's step past the hop line, and it arrived where the unwrapped glide would, minus the hops
+        expect(top).toBeLessThan(900);
+        expect(hops.length).toBeGreaterThan(0);
+        expect(el.scrollLeft).toBe(to + hops.reduce((a, b) => a + b, 0));
+        expect(glide.gliding.value).toBe(false);
+    });
 
     it('release speed is the pointer travel over the last 100 ms, flipped for the scroll', () => {
         const { glide } = make();

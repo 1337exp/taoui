@@ -19,6 +19,15 @@ export interface CarouselGlideOptions {
     setIndex: (index: number) => void;
     /** A cycle goes back to its middle set when a glide ends. / Цикл возвращается в средний набор, когда доводка кончилась. */
     recenter: () => void;
+    /** The strip is a cycle: it has no ends to stop at, so a throw may go as far as its speed says. / Лента — цикл: краёв, где остановиться, нет, бросок идёт настолько далеко, насколько велика скорость. */
+    cyclic?: () => boolean;
+    /**
+     * Called after every frame of a glide: a cycle hops by whole sets here, before the copies run out, and says by how many pixels.
+     * The glide moves its start by the same amount, so the curve goes on as if nothing had happened.
+     * Вызывается после каждого кадра инерции: цикл здесь прыгает на целые наборы, пока копии не кончились, и говорит, на сколько
+     * пикселей. Инерция сдвигает свой старт на столько же, и кривая идёт дальше, будто ничего не было.
+     */
+    wrap?: () => number;
 }
 
 export function useCarouselGlide(o: CarouselGlideOptions) {
@@ -68,7 +77,7 @@ export function useCarouselGlide(o: CarouselGlideOptions) {
         if (!el || pitch <= 0) {
             return from;
         }
-        return glideTarget(from, velocity, pitch, el.scrollWidth - el.clientWidth);
+        return glideTarget(from, velocity, pitch, el.scrollWidth - el.clientWidth, !o.cyclic?.());
     }
 
     function finish() {
@@ -90,7 +99,7 @@ export function useCarouselGlide(o: CarouselGlideOptions) {
         }
 
         cancel();
-        const from = el.scrollLeft;
+        let from = el.scrollLeft;
         const distance = to - from;
         o.setIndex(o.nearest(to));
 
@@ -107,6 +116,7 @@ export function useCarouselGlide(o: CarouselGlideOptions) {
         const frame = (now: number) => {
             const t = Math.min((now - start) / duration, 1);
             el.scrollLeft = from + distance * (1 - (1 - t) ** 3);
+            from += o.wrap?.() ?? 0;
             if (t < 1) {
                 glideFrame = requestAnimationFrame(frame);
                 return;

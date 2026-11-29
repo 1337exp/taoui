@@ -120,10 +120,13 @@ const drag = usePointerDrag({
         const dx = event.clientX - dragStartX;
         dragMoved = Math.max(dragMoved, Math.abs(dx));
         glide.record(event.clientX);
+        // a long or fast drag round a cycle never reaches the end of the copies: the place the pointer asks for is brought to the middle
+        // set before it is written, by whole sets (a single hop, however far the pointer went between two events)
+        // долгая или быстрая протяжка по кругу не упирается в край копий: место, которого просит указатель, приводится в средний набор
+        // до записи, целыми наборами (один прыжок, как бы далеко указатель ни ушёл между двумя событиями)
+        dragStartScroll += cycleShiftPx(dragStartScroll - dx, 0.5);
         track.value.scrollLeft = dragStartScroll - dx;
-        // a long drag round a cycle never reaches the end of the copies: the strip hops by whole sets under the pointer
-        // долгая протяжка по кругу не упирается в край копий: лента прыгает на целые наборы под указателем
-        dragStartScroll += shiftCycle(0.5);
+        updateFocus();
     },
     // released: the click that follows the drag is still guarded; any other ending clears the guard
     // отпустили: клик, идущий за протяжкой, ещё под охраной; любой другой конец снимает охрану
@@ -142,6 +145,8 @@ const glide = useCarouselGlide({
     nearest: (scrollLeft) => nearestIndex(scrollLeft),
     setIndex: (next) => setIndex(next),
     recenter: () => recenterCycle(),
+    cyclic: () => cyclic.value,
+    wrap: () => shiftCycle(0.5),
 });
 const { gliding } = glide;
 const pause = useCarouselPause({ dragging, gliding, alive: () => track.value !== null });
@@ -261,14 +266,15 @@ function recenterCycle() {
 }
 
 /**
- * Moves a cycle by whole sets, so that it stands in the middle set (`slack` is a share of a set the strip may stay out of it:
- * 0 — never, 0.5 — half a set on each side). Returns how many pixels it moved. The jump is not seen: a set is the same picture.
- * Двигает цикл на целые наборы, чтобы он стоял в среднем наборе (`slack` — доля набора, на которую можно выйти из него: 0 — нельзя,
- * 0.5 — полнабора в обе стороны). Возвращает, на сколько пикселей сдвинул. Прыжка не видно: набор — та же картинка.
+ * By how many pixels a strip that stands at `left` has to be moved to be in the middle set again (0: it is, or there is no cycle).
+ * It takes the place from the caller, not from the element: while a drag runs, the place the pointer asks for is not where the strip
+ * stands (the browser keeps it inside its ends), and a fast drag would be late by that difference.
+ * На сколько пикселей надо сдвинуть ленту, стоящую в `left`, чтобы она снова была в среднем наборе (0: она там, или цикла нет).
+ * Место берётся у вызывающего, не у элемента: при протяжке место, которого просит указатель, не там, где стоит лента (браузер держит
+ * её в своих краях), и быстрая протяжка опаздывала бы на эту разницу.
  */
-function shiftCycle(slack: number) {
-    const el = track.value;
-    if (!cyclic.value || !el) {
+function cycleShiftPx(left: number, slack: number) {
+    if (!cyclic.value) {
         return 0;
     }
 
@@ -278,13 +284,24 @@ function shiftCycle(slack: number) {
         return 0;
     }
 
-    const shift = cycleShift(el.scrollLeft / pitch, base.value, total, slack * total);
-    if (shift === 0) {
+    return cycleShift(left / pitch, base.value, total, slack * total) * pitch;
+}
+
+/**
+ * Moves a cycle by whole sets, so that it stands in the middle set (`slack` is a share of a set the strip may stay out of it:
+ * 0 — never, 0.5 — half a set on each side). Returns how many pixels it moved. The jump is not seen: a set is the same picture.
+ * Двигает цикл на целые наборы, чтобы он стоял в среднем наборе (`slack` — доля набора, на которую можно выйти из него: 0 — нельзя,
+ * 0.5 — полнабора в обе стороны). Возвращает, на сколько пикселей сдвинул. Прыжка не видно: набор — та же картинка.
+ */
+function shiftCycle(slack: number) {
+    const el = track.value;
+    const shift = el ? cycleShiftPx(el.scrollLeft, slack) : 0;
+    if (!el || shift === 0) {
         return 0;
     }
 
     const before = el.scrollLeft;
-    el.scrollLeft += shift * pitch;
+    el.scrollLeft += shift;
     jumpedTo = el.scrollLeft;
     // The jump happens between frames: its own `scroll` comes a frame later, and that frame would draw the slides in their new
     // places with the old scale and fade. Write the distances now.

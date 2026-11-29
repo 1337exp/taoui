@@ -10,8 +10,11 @@ export const FLICK_SPEED = 0.3;
  * `from` — scrollLeft at release, `velocity` — scroll speed px/ms, `pitch` — slide width + gap, `max` — the last scrollLeft.
  *
  * Где остановит инерция: с точностью до целого слайда и в пределах ленты.
+ *
+ * `bounded = false` (a cycle): the strip has no ends, so the target is not kept inside it; the caller hops the strip by whole sets on the
+ * way. / `bounded = false` (цикл): у ленты нет краёв, цель не прижимается к ней; по дороге вызывающий прыгает на целые наборы.
  */
-export function glideTarget(from: number, velocity: number, pitch: number, max: number): number {
+export function glideTarget(from: number, velocity: number, pitch: number, max: number, bounded = true): number {
     if (pitch <= 0) {
         return from;
     }
@@ -23,7 +26,7 @@ export function glideTarget(from: number, velocity: number, pitch: number, max: 
         slide = Math.min(slide, Math.ceil(from / pitch) - 1);
     }
 
-    return clamp(slide * pitch, 0, Math.max(max, 0));
+    return bounded ? clamp(slide * pitch, 0, Math.max(max, 0)) : slide * pitch;
 }
 
 /**

@@ -286,6 +286,71 @@ describe('the kit in a real browser', () => {
         await close();
     });
 
+    it('TaoCarousel centered loop: a fast drag and a throw of the mouse go round without reaching the empty end of the copies', async () => {
+        const { page, close } = await open();
+        await section(page, 'carousel');
+        const sel = '.tao-carousel--centered:has(.tao-carousel__toggle)';
+        const track = page.locator(`${sel} .tao-carousel__track`);
+        await track.scrollIntoViewIfNeeded();
+        await page.evaluate((s) => {
+            const root = document.querySelector(s)!;
+            root.querySelector<HTMLElement>('.tao-carousel__toggle')!.click();
+            const tr = root.querySelector<HTMLElement>('.tao-carousel__track')!;
+            const f = tr.children[0] as HTMLElement;
+            const slot = f.getBoundingClientRect().width / (Number.parseFloat(getComputedStyle(f).scale) || 1) + Number.parseFloat(getComputedStyle(tr).columnGap);
+            const state = { min: 1e9, max: 0, slot, n: tr.children.length };
+            (window as unknown as { __drag: typeof state }).__drag = state;
+            const loop = () => {
+                const at = tr.scrollLeft / slot;
+                state.min = Math.min(state.min, at);
+                state.max = Math.max(state.max, at);
+                requestAnimationFrame(loop);
+            };
+            loop();
+        }, sel);
+        await page.waitForTimeout(900);
+        await page.evaluate(() => Object.assign((window as unknown as { __drag: object }).__drag, { min: 1e9, max: 0 }));
+        const box = (await track.boundingBox())!;
+        const y = box.y + box.height / 2;
+        const cx = box.x + box.width / 2;
+        // each way twice: let go at the end of a quick pull back, and in the middle of a pull (a throw)
+        // каждая сторона дважды: отпустить в конце быстрого хода назад и посреди хода вперёд (бросок)
+        for (const [dir, throwing] of [[-1, false], [1, false], [-1, true], [1, true]] as const) {
+            await page.mouse.move(cx, y);
+            await page.mouse.down();
+            // pulls of several slides between two events
+            // рывки на несколько слайдов между двумя событиями
+            for (let k = 0; k < 12; k += 1) {
+                await page.mouse.move(cx + dir * (k % 2 ? 250 : 900), y, { steps: 2 });
+                await page.mouse.move(cx, y, { steps: 1 });
+            }
+            if (throwing) {
+                // a flick: 4 events 10 ms apart and let go at once, about 20 px/ms, so the throw would go dozens of slides
+                // щелчок: 4 события через 10 мс и сразу отпустить, около 20 пикс/мс, бросок прошёл бы десятки слайдов
+                await page.mouse.move(cx, y);
+                for (let i = 1; i <= 4; i += 1) {
+                    await page.waitForTimeout(10);
+                    await page.mouse.move(cx + dir * i * 200, y);
+                }
+            }
+            await page.mouse.up();
+            await page.waitForTimeout(1600);
+        }
+        const result = await page.evaluate((s) => {
+            const state = (window as unknown as { __drag: { min: number; max: number; slot: number; n: number } }).__drag;
+            const tr = document.querySelector(s + ' .tao-carousel__track') as HTMLElement;
+            return { ...state, rest: tr.scrollLeft / state.slot };
+        }, sel);
+        const total = result.n / 3;
+        expect(result.min, JSON.stringify(result)).toBeGreaterThan(total / 2 - 0.1);
+        expect(result.max, JSON.stringify(result)).toBeLessThan(total * 2.5 + 0.1);
+        // at rest in the middle set, on a whole slide
+        expect(result.rest, JSON.stringify(result)).toBeGreaterThanOrEqual(total - 0.01);
+        expect(result.rest, JSON.stringify(result)).toBeLessThan(2 * total);
+        expect(Math.abs(result.rest - Math.round(result.rest)), JSON.stringify(result)).toBeLessThan(0.02);
+        await close();
+    });
+
     it('TaoCarousel autoplay: a strip that was moved by hand and came back to the same slide starts the clock again, and no fill runs while it moves', async () => {
         const { page, close } = await open();
         await section(page, 'carousel');
