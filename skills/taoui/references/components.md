@@ -214,6 +214,7 @@ Showcase section: `#input-number`
 | `min / max` | `number` | — | The bounds. If not set — no limit |
 | `step` | `number` | 1 | The step of ± and the arrows |
 | `precision` | `number` | — | Digits after the decimal point |
+| `format` | `(value: number) => string` | — | How the number reads at rest, e.g. with digit groups: (v) => v.toLocaleString() gives "400,000". While focused the field holds the plain number; the text is also the aria-valuetext. Spaces between digit groups are taken when typed or pasted |
 | `@commit` | `number \| null` | — | Edit finished: blur, Enter, ±, arrow key (once per action; v-model fires per keystroke). |
 | `controls` | `boolean` | true | ± buttons on the right |
 | `size` | `'small' \| 'medium' \| 'large'` | inherited | Size, the same scale as TaoButton. Without it — the size of the ancestors (tao-size-* or size on FormField / InputGroup), otherwise medium |

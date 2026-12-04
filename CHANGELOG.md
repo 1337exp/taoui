@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.0
+
+A minor: one optional prop. Nothing to migrate.
+
+- **`TaoInputNumber` `format`: the number reads with digit groups at rest.** `format: (value: number) => string`, as on `TaoDragNumber`: `:format="(v) => v.toLocaleString()"` shows `400 000` (`400,000`) while the field is not focused; with the focus the field holds the plain number the user types, and after the blur it is formatted again. The formatted text is also the `aria-valuetext` (`aria-valuenow` stays the number). Spaces between digit groups (a plain, a no-break and a narrow no-break space) are taken when typed or pasted, with or without `format`: `400 000` is 400000. Asked for by app-fin-calc (a deposit sum of `400000` was hard to read). `tests/inputNumber.format.test.ts`.
+
 ## 6.2.3
 
 A patch: nothing to migrate.

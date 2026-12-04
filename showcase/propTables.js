@@ -197,6 +197,7 @@ export const propTables = {
         r('min / max', 'number', '—', 'Границы. Не заданы — без ограничения'),
         r('step', 'number', '1', 'Шаг ± и стрелок'),
         r('precision', 'number', '—', 'Знаков после запятой'),
+        r('format', '(value: number) => string', '—', 'Как число читается в покое, например с разрядами: (v) => v.toLocaleString() даёт «400 000». В фокусе в поле простое число; текст идёт и в aria-valuetext. Пробелы между разрядами при наборе и вставке принимаются'),
         r('@commit', 'number | null', '—', 'Edit finished: blur, Enter, ±, arrow key (once per action; v-model fires per keystroke). / Правка закончена: blur, Enter, ±, стрелка (один раз на действие, v-model обновляется на каждую клавишу)'),
         r('controls', 'boolean', 'true', 'Кнопки ± справа'),
         r('size', "'small' | 'medium' | 'large'", 'от предков', 'Размер, шкала как у TaoButton. Без него — размер предков (tao-size-* или size у FormField / InputGroup), иначе medium'),

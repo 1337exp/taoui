@@ -10,6 +10,8 @@ defineOptions({ name: 'DemoInputNumber' })
 
 const qty = ref(2)
 const price = ref(1490)
+const sum = ref(400000)
+const groups = (v) => v.toLocaleString(tr('en-US', 'ru-RU'), { maximumFractionDigits: 2 })
 const commits = ref([])
 const onCommit = (v) => commits.value.unshift(v)
 </script>
@@ -35,6 +37,9 @@ const onCommit = (v) => commits.value.unshift(v)
             <TaoFormField :label="tr('No buttons', 'Без кнопок')" :hint="tr('Keyboard and typing only', 'Только клавиатура и ввод')">
               <TaoInputNumber v-model="price" :min="0" :step="10" :controls="false" />
             </TaoFormField>
+            <TaoFormField :label="tr('Digit groups', 'Разряды')" :hint="tr('format: grouped at rest, a plain number while typed', 'format: разряды в покое, простое число в наборе')">
+              <TaoInputNumber v-model="sum" :min="0" :step="1000" :precision="2" :format="groups" />
+            </TaoFormField>
           </div>
     
           <div class="code-block">
@@ -43,6 +48,8 @@ const onCommit = (v) => commits.value.unshift(v)
 &lt;/TaoFormField&gt;
 
 &lt;TaoInputNumber v-model="qty" @commit="saveStep" /&gt;
+
+&lt;TaoInputNumber v-model="sum" :precision="2" :format="(v) =&gt; v.toLocaleString()" /&gt;
 
 &lt;TaoInputNumber v-model="qty" increment-label="Increase" decrement-label="Decrease"&gt;
   &lt;template #increment-icon&gt;&lt;TaoIcon name="plus" /&gt;&lt;/template&gt;

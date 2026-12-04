@@ -48,6 +48,15 @@ const props = withDefaults(
         controls?: boolean;
         incrementLabel?: string;
         decrementLabel?: string;
+        /**
+         * How the number reads at rest, e.g. with digit groups: `(v) => v.toLocaleString()` shows `400 000`. While the field has
+         * the focus it holds the plain number the user types; the text is also the `aria-valuetext`. Group separators that are
+         * spaces (`400 000`, also a no-break space) are taken when typed or pasted.
+         * Как число читается в покое, например с разрядами: `(v) => v.toLocaleString()` показывает `400 000`. Пока поле в фокусе,
+         * в нём простое число, которое набирают; текст идёт и в `aria-valuetext`. Разделители разрядов пробелами (`400 000`, и
+         * неразрывным тоже) принимаются при наборе и вставке.
+         */
+        format?: (value: number) => string;
     }>(),
     {
         step: 1,
@@ -141,6 +150,9 @@ function parseDraft(text: string): number | null | 'incomplete' {
     return parsed;
 }
 
+/** Spaces between digit groups, typed or pasted (`400 000`, a no-break or a narrow space): not a part of the number. / Пробелы между разрядами: не часть числа. */
+const GROUP_SPACES = /[\s  ]/g;
+
 function isAllowed(text: string) {
     return /^-?\d*([.,]\d*)?$/.test(text);
 }
@@ -185,7 +197,13 @@ function bump(direction: 1 | -1, fromKey = false) {
 }
 
 function onInput(event: Event) {
-    const text = (event.target as HTMLInputElement).value;
+    const target = event.target as HTMLInputElement;
+    const text = target.value.replace(GROUP_SPACES, '');
+    // the draft may already hold the text without the spaces: write it back, or the spaces stay on the screen
+    // черновик может уже держать текст без пробелов: вернуть его в поле, иначе пробелы останутся на экране
+    if (text !== target.value && isAllowed(text)) {
+        target.value = text;
+    }
     if (!isAllowed(text)) {
         return;
     }
@@ -232,6 +250,10 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
+// at rest the formatted number; while focused the draft the user types / в покое отформатированное число, в фокусе черновик
+const formatted = computed(() => (props.format && model.value !== null && !Number.isNaN(model.value) ? props.format(model.value) : undefined));
+const shown = computed(() => (formatted.value !== undefined && !focused.value ? formatted.value : draft.value));
+
 const atMin = computed(() => props.min !== undefined && (model.value ?? 0) <= props.min);
 const atMax = computed(() => props.max !== undefined && (model.value ?? 0) >= props.max);
 </script>
@@ -245,12 +267,13 @@ const atMax = computed(() => props.max !== undefined && (model.value ?? 0) >= pr
             type="text"
             inputmode="decimal"
             role="spinbutton"
-            :value="draft"
+            :value="shown"
             :placeholder="placeholder"
             :disabled="disabled"
             :aria-invalid="isInvalid || undefined"
             :aria-describedby="describedBy"
             :aria-valuenow="model ?? undefined"
+            :aria-valuetext="formatted"
             :aria-valuemin="min"
             :aria-valuemax="max"
             :autocomplete="(controlAttrs().autocomplete as string | undefined) ?? 'off'"
