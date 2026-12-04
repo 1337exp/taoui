@@ -634,6 +634,7 @@ const atMax = computed(() => props.max !== undefined && model.value >= props.max
                 'tao-drag-number--dragging': dragging,
                 'tao-drag-number--disabled': disabled,
                 'tao-drag-number--bare': !label,
+                'tao-drag-number--unit': !!unit,
             },
         ]"
     >
@@ -826,6 +827,16 @@ const atMax = computed(() => props.max !== undefined && model.value >= props.max
 /* no caption: the number sits in the middle / без подписи число стоит по центру */
 .tao-drag-number--bare .tao-drag-number__field {
     justify-content: center;
+}
+
+/* Nothing on either side (no caption, no unit): the number alone is centred inside its own box too. The input is a bit wider than its text (the
+   width is counted in `ch`, and a dot or a minus is narrower than a digit), so right-aligned text would sit off the middle by the slack. With a
+   caption the number belongs to the far edge, with a unit it stays against the unit: both stay right-aligned.
+   Ничего по бокам (ни подписи, ни единицы): число одно, и в своей коробке оно тоже по центру. Input чуть шире своего текста (ширина считается в
+   `ch`, а точка и минус уже цифры), и текст по правому краю уехал бы от середины на этот запас. С подписью число принадлежит дальнему краю, с
+   единицей оно стоит вплотную к ней: в обоих случаях остаётся по правому краю. */
+.tao-drag-number--bare:not(.tao-drag-number--unit) .tao-drag-number__input {
+    text-align: center;
 }
 
 .tao-drag-number__label {

@@ -74,6 +74,17 @@ describe('what it shows', () => {
         expect(w.classes()).toContain('tao-drag-number--bare');
     });
 
+    it('the classes tell what stands beside the number: no caption is `--bare`, a unit is `--unit` (a lone number is the one that is centred)', () => {
+        const lone = make({}).w;
+        expect(lone.classes()).toContain('tao-drag-number--bare');
+        expect(lone.classes()).not.toContain('tao-drag-number--unit');
+        const withUnit = make({ unit: 'm' }).w;
+        expect(withUnit.classes()).toContain('tao-drag-number--bare');
+        expect(withUnit.classes()).toContain('tao-drag-number--unit');
+        const withLabel = make({ label: 'Width' }).w;
+        expect(withLabel.classes()).not.toContain('tao-drag-number--bare');
+    });
+
     it('the class and the style go to the wrapper', () => {
         const { w } = make({ class: 'mine' });
         expect(w.classes()).toContain('mine');

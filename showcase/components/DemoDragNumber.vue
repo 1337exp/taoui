@@ -14,6 +14,7 @@ const height = ref(0.5)
 
 const capsule = ref({ height: 2.2, radius: 0.35, crouch: 0.9, step: 0.25, jump: 1.2, slope: 45 })
 const opacity = ref(80)
+const place = ref({ alone: -1.45, unit: -1.45, caption: -1.45 })
 const committed = ref('')
 </script>
 
@@ -71,6 +72,38 @@ const committed = ref('')
       <TaoDragNumber id="dn-slope" v-model="capsule.slope" variant="filled" :controls="false" unit="°" :min="0" :max="90" :step="1" />
     </div>
 
+    <h3>{{ tr('Where the number sits: narrow and wide', 'Где стоит число: узкое и широкое поле') }}</h3>
+    <Tr>
+      <template #en>
+        <p>
+          A number alone (no caption, no unit) is centred. With a caption it goes to the far edge, with a unit it stays against the unit.
+          The values have a minus and a dot on purpose: they are narrower than a digit.
+        </p>
+      </template>
+      <template #ru>
+        <p>
+          Число одно (ни подписи, ни единицы) стоит по центру. С подписью оно уходит к дальнему краю, с единицей стоит вплотную к ней.
+          В значениях нарочно есть минус и точка: они уже цифры.
+        </p>
+      </template>
+    </Tr>
+    <div class="demo-drag-widths">
+      <template v-for="w in ['6rem', '12rem', '24rem']" :key="w">
+        <div class="demo-drag-widths__row" :style="{ width: w }">
+          <TaoDragNumber v-model="place.alone" :step="0.05" :controls="false" variant="filled" />
+          <TaoDragNumber v-model="place.alone" :step="0.05" />
+        </div>
+        <div class="demo-drag-widths__row" :style="{ width: w }">
+          <TaoDragNumber v-model="place.unit" unit="m" :step="0.05" :controls="false" variant="filled" />
+          <TaoDragNumber v-model="place.unit" unit="m" :step="0.05" />
+        </div>
+        <div class="demo-drag-widths__row" :style="{ width: w }">
+          <TaoDragNumber v-model="place.caption" label="Offset" :step="0.05" :controls="false" variant="filled" />
+          <TaoDragNumber v-model="place.caption" label="Offset" unit="m" :step="0.05" />
+        </div>
+      </template>
+    </div>
+
     <h3>{{ tr('In a form, with a hint and an error', 'В форме, с подсказкой и ошибкой') }}</h3>
     <div class="demo-stack demo-stack--narrow">
       <TaoFormField :label="tr('Opacity', 'Непрозрачность')" :hint="tr('0–100 %, Shift for fine dragging', '0–100 %, Shift для точной протяжки')">
@@ -108,6 +141,21 @@ const committed = ref('')
   gap: var(--tao-space-1) var(--tao-space-3);
   align-items: center;
   max-width: 24rem;
+}
+
+/* the same field at three widths; each row is a filled field without buttons and a bordered one with them */
+/* одно и то же поле в трёх ширинах; в каждой строке заливка без кнопок и рамка с кнопками */
+.demo-drag-widths {
+  display: grid;
+  gap: var(--tao-space-2);
+  justify-items: start;
+}
+
+.demo-drag-widths__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tao-space-1);
+  max-width: 100%;
 }
 
 .demo-drag-column label {

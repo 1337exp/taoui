@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.3.1
+
+A patch: nothing to migrate.
+
+- **`TaoDragNumber`: a number with no caption and no unit is centred in its box.** The class `--bare` (no caption) centred the field, but the text inside the `<input>` stayed right-aligned, and the input is a little wider than its text (its width is counted in `ch`, and a dot or a minus is narrower than a digit), so a lone `-1.45` sat about 5px to the right of the middle. Now a field with neither a caption nor a unit has `text-align: center`; with a caption the number still goes to the far edge, with a unit it still stands against the unit. The new class `tao-drag-number--unit` tells the last case. The showcase shows the three cases at three widths.
+
 ## 6.3.0
 
 A minor: one optional prop. Nothing to migrate.
