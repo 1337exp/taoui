@@ -1044,7 +1044,7 @@ Showcase section: `#divider`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `variant` | `'solid' \| 'dashed' \| 'colored' \| 'gap'` | 'solid' | solid — a regular border, dashed — dashes, colored — accent, gap — a gap |
+| `variant` | `'solid' \| 'dashed' \| 'wavy' \| 'colored' \| 'gap'` | 'solid' | solid — a regular border, dashed — dashes, wavy — a wave, colored — accent, gap — a gap |
 | `text` | `string` | '' | An optional caption in the middle. Works with any variant |
 | `fade` | `boolean` | false | Soft line edges. Does not affect gap |
 | `size` | `'small' \| 'medium' \| 'large'` | 'medium' | For gap only — the height of the gap. Not inherited. |

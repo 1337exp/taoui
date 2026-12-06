@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.6.0
+
+A minor: one new value of an existing prop. Nothing to migrate.
+
+- **`TaoDivider`: `variant="wavy"`, a wavy line, with or without a caption.** A divider like the «New» one in a chat: a thin wave on both sides of a quiet label. It is drawn by a mask of a 12 × 6 px tile whose path runs past both sides, so the seam between tiles is one continuous curve, and it is painted in `--tao-color-text-muted` (so it follows the theme and the palette like `solid` and `dashed`). `text` and the default slot work as on every other variant; `fade` softens the ends of the wave too (the wave is on a pseudo-element, the fade mask on the line). `tests/divider.test.ts`. Suggested by the owner.
+
 ## 6.5.0
 
 A minor: one optional prop. The default way of a swipe changes, but only against 6.4.x, which is not published yet; nothing in 6.3 or earlier has a swipe.

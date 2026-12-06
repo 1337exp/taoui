@@ -7,8 +7,11 @@ defineOptions({ name: 'TaoDivider' });
 
 const props = withDefaults(
     defineProps<{
-        /** `solid` — обычная линия. `dashed` — пунктир. `colored` — акцент. `gap` — пустой отступ. */
-        variant?: 'solid' | 'dashed' | 'colored' | 'gap';
+        /**
+         * `solid` is a plain line, `dashed` a dashed one, `wavy` a wave, `colored` the accent, `gap` an empty space.
+         * `solid` — обычная линия. `dashed` — пунктир. `wavy` — волна. `colored` — акцент. `gap` — пустой отступ.
+         */
+        variant?: 'solid' | 'dashed' | 'wavy' | 'colored' | 'gap';
         /** Height of `gap`. Spacing, not a control: does not inherit. / Высота `gap`. Отступ, не контрол: не наследуется. */
         size?: TaoSize;
         /** Подпись посередине. Не меняет стиль линии — для этого `variant`. */
@@ -112,6 +115,26 @@ const hasLabel = computed(() => Boolean(props.text) || has('default'));
 
 .tao-divider--dashed .tao-divider__line {
     border-top: 1px dashed var(--tao-color-text-muted);
+}
+
+/*
+ * The wave is drawn by a pseudo-element, so `fade` (a mask on the line itself) still works over it. The mask repeats a 12 × 6 px tile whose
+ * path runs past both sides of its box: the seam between two tiles is then a continuous curve, not two butt-capped ends.
+ * Волну рисует псевдоэлемент, поэтому `fade` (маска на самой линии) работает поверх неё. Маска повторяет плитку 12 × 6 px, чей путь
+ * выходит за оба края: стык плиток получается непрерывной кривой, а не двумя обрубками.
+ */
+.tao-divider--wavy .tao-divider__line {
+    position: relative;
+    height: 6px;
+}
+
+.tao-divider--wavy .tao-divider__line::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--tao-color-text-muted);
+    opacity: 0.55;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6'%3E%3Cpath d='M-6 3Q-3 6 0 3T6 3T12 3T18 3' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") repeat-x center / 12px 6px;
 }
 
 .tao-divider--colored .tao-divider__line {

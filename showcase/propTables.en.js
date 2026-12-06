@@ -968,7 +968,7 @@ export const propTablesEn = {
     {
       title: 'TaoDivider',
       rows: [
-        r('variant', "'solid' | 'dashed' | 'colored' | 'gap'", "'solid'", 'solid — a regular border, dashed — dashes, colored — accent, gap — a gap'),
+        r('variant', "'solid' | 'dashed' | 'wavy' | 'colored' | 'gap'", "'solid'", 'solid — a regular border, dashed — dashes, wavy — a wave, colored — accent, gap — a gap'),
         r('text', 'string', "''", 'An optional caption in the middle. Works with any variant'),
         r('fade', 'boolean', 'false', 'Soft line edges. Does not affect gap'),
         r('size', "'small' | 'medium' | 'large'", "'medium'", 'For gap only — the height of the gap. Not inherited.'),
