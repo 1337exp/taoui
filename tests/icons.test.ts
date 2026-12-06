@@ -26,6 +26,11 @@ describe('icon registry', () => {
         expect(resolveTaoIcon('tao-sort')?.body).toMatch(/^<path d="M7 5v14.*M17 19V5/);
     });
 
+    it('has a help icon: a question mark in the circle of info', () => {
+        expect(taoIconNames).toContain('tao-help');
+        expect(resolveTaoIcon('tao-help')?.body).toContain('<path d="M9.5 9.6a2.6');
+    });
+
     it('a name without the prefix is not a built-in icon', () => {
         expect(resolveTaoIcon('check')).toBeUndefined();
         expect(resolveTaoIcon('tao-no-such-icon')).toBeUndefined();

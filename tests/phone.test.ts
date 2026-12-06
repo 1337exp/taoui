@@ -57,7 +57,7 @@ describe('the app icons', () => {
         expect(resolveTaoIcon(`tao-${name}`)?.body).toBeTruthy();
     });
 
-    it('46 built in, as the docs say', () => {
-        expect(taoIconNames).toHaveLength(46);
+    it('47 built in, as the docs say', () => {
+        expect(taoIconNames).toHaveLength(47);
     });
 });

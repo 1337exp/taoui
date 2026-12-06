@@ -57,6 +57,8 @@ const builtin: Record<string, TaoIconDef> = {
     monitor: { body: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>' },
     calendar: { body: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>' },
     info: { body: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/>' + dot(12, 7.8, 1.1) },
+    // a question in a circle: «what is this field?», a hint behind the label / вопрос в круге: «что это за поле?», подсказка у подписи
+    help: { body: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.6a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.4"/>' + dot(12, 16.8, 1.1) },
     'alert-triangle': { body: '<path d="M12 4L2.8 19.5h18.4z"/><path d="M12 10v4.5"/>' + dot(12, 17.2, 1.1) },
     'x-circle': { body: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>' },
     circle: { body: '<circle cx="12" cy="12" r="7.5"/>' },

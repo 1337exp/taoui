@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.11.0
+
+A minor: one new built-in icon. Nothing to migrate.
+
+- **`tao-help`: a question mark in a circle**, for the «?» beside the label of a field whose hint shows on hover (`TaoFormField` `#label-end` + `TaoTooltip` + `TaoButton variant="text" icon="tao-help"`), so a form does not have to spell its rules under every field. The circle and the dot are those of `tao-info`. Now 47 built-in icons. `tests/icons.test.ts`, `tests/phone.test.ts`. Asked by the Storyteller app.
+
 ## 6.10.1
 
 A patch: two fixes found in the Storyteller app. Nothing to migrate.
