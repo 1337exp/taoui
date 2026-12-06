@@ -76,7 +76,7 @@ const plainText = ref(tr('Oat milk', 'Овсяное молоко'))
             <TaoFormField :label="tr('Promo code', 'Промокод')">
               <template #label-end>
                 <TaoTooltip :content="tr('Latin letters and digits, without spaces', 'Латинские буквы и цифры, без пробелов')">
-                  <TaoButton variant="text" size="small" icon="tao-info" :aria-label="tr('What is a promo code?', 'Что такое промокод?')" />
+                  <TaoButton variant="ghost" tone="neutral" size="small" icon="tao-info" :aria-label="tr('What is a promo code?', 'Что такое промокод?')" />
                 </TaoTooltip>
               </template>
               <TaoInput :placeholder="tr('SUMMER26', 'ЛЕТО26')" />
