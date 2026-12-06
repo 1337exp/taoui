@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.14.0
+
+A minor: one new prop. Nothing to migrate.
+
+- **`TaoTree` `openBranches`: a branch is an entry of its own.** In a file manager a folder is only a box, so a double click and Enter on a branch open and close it and only a leaf is opened (`open`). In a book a country with its cities, a chapter with its scenes or a project with its tasks is a thing to edit as well: with `openBranches` a double click and Enter send `open` for a branch as for a leaf, and the arrow beside it, → and ← open and close it. Without the prop nothing changes. Asked by the Storyteller app (the tree of locations). `tests/tree.open-branches.test.ts`.
+
 ## 6.13.0
 
 A minor: quiet scrollbars, and a one-row toolbar keeps its own height. Nothing to migrate; to keep the accent scrollbars set `--tao-scrollbar-thumb: var(--tao-color-accent)` on the page.

@@ -77,6 +77,13 @@ const props = withDefaults(
          * Можно ли туда: false — курсор «нельзя» и нет метки (файл в файл и так не принимается).
          */
         canDrop?: (move: TaoTreeMove) => boolean;
+        /**
+         * A branch is an entry of its own too (a country with its cities, a chapter with its scenes): a double click and
+         * Enter open it as they open a leaf (`open`), and the arrow beside it, → and ← open and close it.
+         * Ветка тоже запись (страна со своими городами, глава со сценами): двойной клик и Enter открывают её, как лист
+         * (`open`), а раскрывают и сворачивают стрелка рядом, → и ←.
+         */
+        openBranches?: boolean;
         /** Accessible name of the tree. / Имя дерева для скринридера. */
         label?: string;
         loadingLabel?: string;
@@ -93,6 +100,7 @@ const props = withDefaults(
         sort: 'none',
         movable: true,
         canDrop: undefined,
+        openBranches: false,
         label: undefined,
         loadingLabel: undefined,
         menuLabel: undefined,
@@ -115,8 +123,10 @@ const emit = defineEmits<{
     /** A node was picked (click, Enter, Space without checkboxes). / Узел выбран. */
     select: [node: TaoTreeNode];
     /**
-     * A node without children was opened: a double click or Enter (a file into an editor). A branch opens and closes instead.
-     * Узел без детей открыт: двойной клик или Enter (файл в редактор). Ветка вместо этого раскрывается и сворачивается.
+     * A node without children was opened: a double click or Enter (a file into an editor). A branch opens and closes
+     * instead, unless `openBranches`: then a branch is opened the same way.
+     * Узел без детей открыт: двойной клик или Enter (файл в редактор). Ветка вместо этого раскрывается и сворачивается,
+     * если нет `openBranches`: с ним ветка открывается так же.
      */
     open: [node: TaoTreeNode];
     /** `load` failed; the node stays closed. / `load` упал; узел остаётся закрытым. */
@@ -351,12 +361,15 @@ function onKeydown(event: KeyboardEvent, index: number) {
     nav.onKeydown(event);
 }
 
-/** The default action of a row: a branch opens or closes, a leaf is opened. / Действие строки по умолчанию. */
+/**
+ * The default action of a row: a branch opens or closes, a leaf is opened; with `openBranches` a branch is opened too.
+ * Действие строки по умолчанию: ветка раскрывается или сворачивается, лист открывается; с `openBranches` открывается и ветка.
+ */
 function activateRow(row: TaoTreeRow) {
     if (row.node.disabled) {
         return;
     }
-    if (row.branch) {
+    if (row.branch && !props.openBranches) {
         toggle(row);
     } else {
         emit('open', row.node);
