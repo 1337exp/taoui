@@ -4,6 +4,7 @@ import { detectTaoLanguage, formatTaoText, localeEn, localeRu, matchTaoLanguage,
 import ShowcaseSection from '../components/ShowcaseSection.vue'
 import LocaleBox from './LocaleBox.vue'
 import LocaleSpecimen from './LocaleSpecimen.vue'
+import LocaleOwn from './LocaleOwn.vue'
 import Tr from '../components/Tr.vue'
 import { tr } from '../i18n.js'
 
@@ -105,6 +106,15 @@ setTaoLocale(lang === 'ru' ? localeRu : localeEn)
 // on the server (Nuxt): there is no navigator, give the wishes of the request
 detectTaoLanguage(['en', 'ru'], { requested: parseAcceptLanguage(headers['accept-language']) })`
 
+const codeUse = `<script setup>
+import { computed } from 'vue'
+import { useTaoLocale } from '@1337exp/taoui'
+
+const texts = { en: { save: 'Save draft' }, ru: { save: 'Сохранить черновик' } }
+const locale = useTaoLocale()                 // the provided language, else the global one; it follows a switch
+const text = computed(() => texts[locale.value.code.slice(0, 2)] ?? texts.en)
+<\/script>`
+
 const codeProp = computed(() => `<TaoSelect :items="options" placeholder="${tr('Pick a city', 'Выберите город')}" />   // ${tr('a prop in hand always wins', 'проп, переданный руками, главнее локали')}`)
 </script>
 
@@ -180,6 +190,32 @@ const codeProp = computed(() => `<TaoSelect :items="options" placeholder="${tr('
     </Tr>
     <div class="code-block"><pre><code>{{ codeOwn }}</code></pre></div>
     <div class="code-block"><pre><code>{{ codeProp }}</code></pre></div>
+
+    <h3>{{ tr('Your own component follows the language', 'Свой компонент идёт за языком') }}</h3>
+    <Tr>
+      <template #en>
+        <p>
+          A component of your app, or a package on top of TaoUI, keeps its own texts and takes only the language from the kit:
+          <code>useTaoLocale()</code> in <code>setup</code> returns the language given above by <code>provideTaoLocale</code>, else the global one, and
+          follows a switch. Pick your texts by its <code>code</code>. Below, the same component in the three columns' languages.
+          Not <code>taoLocale()</code>: it sees only the global language, so a block with its own and a page rendered on the server are missed.
+        </p>
+      </template>
+      <template #ru>
+        <p>
+          Компонент вашего приложения или пакет поверх TaoUI держит свои тексты, а у набора берёт только язык: <code>useTaoLocale()</code> в
+          <code>setup</code> возвращает язык, выданный выше через <code>provideTaoLocale</code>, иначе общий, и следует за переключением. Свои тексты
+          выбирайте по её <code>code</code>. Ниже тот же компонент на языках трёх колонок. Не <code>taoLocale()</code>: она видит только общий язык,
+          поэтому блок со своим языком и страница, собранная на сервере, мимо неё.
+        </p>
+      </template>
+    </Tr>
+    <div class="locale-columns">
+      <LocaleBox :locale="localeEn" title="English"><LocaleOwn /></LocaleBox>
+      <LocaleBox :locale="localeRu" title="Русский"><LocaleOwn /></LocaleBox>
+      <LocaleBox :locale="german" title="Deutsch"><LocaleOwn /></LocaleBox>
+    </div>
+    <div class="code-block"><pre><code>{{ codeUse }}</code></pre></div>
 
     <h3>{{ tr('Numbers: plural forms', 'Числа: формы множественного числа') }}</h3>
     <Tr>
@@ -283,7 +319,7 @@ const codeProp = computed(() => `<TaoSelect :items="options" placeholder="${tr('
           <li>The date helpers and the date components follow <code>code</code> (<code>en-US</code> by default, <code>ru-RU</code> in <code>localeRu</code>).</li>
           <li>Set <code>&lt;html lang&gt;</code> yourself with the language: it is what a screen reader and the browser use to choose a voice and a dictionary.</li>
           <li>The templates know <code>{n}</code>, <code>{count}</code> and the like, not plural forms: “1 file / 2 files” is for your own text.</li>
-          <li>Texts of TaoUX modules come from your app (labels, <code>i18n</code>), not from this locale.</li>
+          <li>Texts of TaoUX modules and other packages are their own, not in this locale; such a package may still follow its language with <code>useTaoLocale()</code>.</li>
         </ul>
       </template>
       <template #ru>
@@ -291,7 +327,7 @@ const codeProp = computed(() => `<TaoSelect :items="options" placeholder="${tr('
           <li>Даты и компоненты дат идут за <code>code</code> (по умолчанию <code>en-US</code>, в <code>localeRu</code> — <code>ru-RU</code>).</li>
           <li><code>&lt;html lang&gt;</code> ставьте сами вместе с языком: по нему скринридер и браузер выбирают голос и словарь.</li>
           <li>Шаблоны знают <code>{n}</code>, <code>{count}</code> и подобные, а множественных форм нет: «1 файл / 2 файла» — дело вашего текста.</li>
-          <li>Тексты модулей TaoUX приходят из вашего приложения (подписи, <code>i18n</code>), а не из этой локали.</li>
+          <li>Тексты модулей TaoUX и других пакетов свои, в этой локали их нет; но идти за её языком такой пакет может через <code>useTaoLocale()</code>.</li>
         </ul>
       </template>
     </Tr>

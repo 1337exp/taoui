@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.12.0
+
+A minor: one new export. Nothing to migrate.
+
+- **`useTaoLocale()` is exported from the root**: a component outside the kit (one of the app, or a package on top of TaoUI such as TaoEditor) follows the language of the kit the way the kit's own components do. Called in `setup`, it returns a computed locale: the one given above by `provideTaoLocale` (so the language that `createKitPrefs` provides per request on the server), else the global one; it follows `setTaoLocale`. Pick your own texts by its `code`. `taoLocale()` stays, but it sees only the global language: a block with a language of its own and a page rendered on the server were missed by packages that used it. README (Language), the skill, the showcase (Localization: «Your own component follows the language»). `tests/locale.use.test.ts`. Asked for TaoEditor, so its toolbar speaks the language of the app without a prop.
+
 ## 6.11.1
 
 A patch: menus line up their labels. Nothing to migrate.

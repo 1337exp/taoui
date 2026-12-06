@@ -155,7 +155,9 @@ only of straight lines through the middle (a plus), so they stay crisp when smal
 ## Language
 
 `setTaoLocale(localeRu)` (or `app.use(TaoUI, { locale: localeRu })` from `@1337exp/taoui/plugin`, on the server); `setTaoLocale(localeEn)` switches at run time without a reload; a prop passed by
-hand (`placeholder`, `closeLabel`…) always wins. For SSR per request, `provideTaoLocale`.
+hand (`placeholder`, `closeLabel`…) always wins. For SSR per request, `provideTaoLocale`. Your own component (or a
+package on top of TaoUI) follows the same language with `useTaoLocale()` in `setup`: a computed locale, the provided one
+else the global one; pick your texts by its `code`. Not `taoLocale()`: it sees only the global language.
 
 Scrollbars: thin (6px) by default; `--tao-scrollbar-size` / `-thumb` / `-track` / `-width` (Firefox) change them on the page or on a block, the class `tao-native-scrollbars` (on `<html>` or a block) gives the browser's own back.
 

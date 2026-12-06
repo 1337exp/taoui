@@ -230,7 +230,7 @@ export {
     parseTaoDateInput,
     taoDateOrder,
 } from './date';
-export { localeRu, localeEn, setTaoLocale, taoLocale, provideTaoLocale, formatText as formatTaoText, detectTaoLanguage, matchTaoLanguage, parseAcceptLanguage } from './locale';
+export { localeRu, localeEn, setTaoLocale, taoLocale, provideTaoLocale, useTaoLocale, formatText as formatTaoText, detectTaoLanguage, matchTaoLanguage, parseAcceptLanguage } from './locale';
 export { createKitPrefs } from './kitPrefs';
 export type { TaoKitPrefs, TaoKitPrefsOptions } from './kitPrefs';
 export type { TaoLocale, TaoLocaleOverrides, TaoPluralForms, TaoText } from './locale';

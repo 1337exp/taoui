@@ -364,6 +364,17 @@ function onLanguageChange(lang) {
 
 Without the plugin (individual components) `setTaoLocale()` is the only call you need.
 
+Your own component (or a package on top of TaoUI) can follow the same language: `useTaoLocale()` in `setup` returns a computed locale, the one given above by `provideTaoLocale` (so the language of `createKitPrefs` on the server too), else the global one. Pick your texts by its `code`; it updates when the language switches:
+
+```javascript
+import { useTaoLocale } from '@1337exp/taoui'
+
+const locale = useTaoLocale()
+const saveText = computed(() => (locale.value.code.startsWith('ru') ? 'Сохранить' : 'Save'))
+```
+
+`taoLocale()` answers only with the global language, so a block with its own language and a page rendered on the server would not be seen by it.
+
 Scrollbars are thin (6px) with the accent thumb. To change them, set `--tao-scrollbar-size`, `--tao-scrollbar-thumb`, `--tao-scrollbar-track` (and `--tao-scrollbar-width` for Firefox) on the page or on a block; the class `tao-native-scrollbars` on `<html>` or on a block gives the browser's own back. A panel with sliders is in the showcase, under «Layers and theming».
 
 Which language to start with: `detectTaoLanguage(['en', 'ru'])` answers with the one of your languages that the browser prefers (`ru-RU` fits `ru`), for example `saved ?? detectTaoLanguage(['en', 'ru'])`; on a server pass the wishes of the request: `{ requested: parseAcceptLanguage(header) }`.
