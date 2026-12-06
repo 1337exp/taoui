@@ -41,21 +41,22 @@ describe('swipeVelocity', () => {
 });
 
 describe('shouldDismissSwipe', () => {
-    it('goes when carried 40% of the width, either way', () => {
-        expect(shouldDismissSwipe(160, 400, 0)).toBe(true);
-        expect(shouldDismissSwipe(-160, 400, 0)).toBe(true);
-        expect(shouldDismissSwipe(159, 400, 0)).toBe(false);
+    it('goes when carried half of the width, either way', () => {
+        expect(shouldDismissSwipe(200, 400, 0)).toBe(true);
+        expect(shouldDismissSwipe(-200, 400, 0)).toBe(true);
+        expect(shouldDismissSwipe(199, 400, 0)).toBe(false);
     });
 
-    it('goes on a fling the way it was carried, with a path of its own', () => {
-        expect(shouldDismissSwipe(60, 400, 0.8)).toBe(true);
-        expect(shouldDismissSwipe(-60, 400, -0.8)).toBe(true);
-        // a flick: fast, but too short / щелчок: быстро, но коротко
-        expect(shouldDismissSwipe(10, 400, 2)).toBe(false);
+    it('goes on a quick fling the way it was carried, with a path of its own (a fifth of the width)', () => {
+        expect(shouldDismissSwipe(100, 400, 1)).toBe(true);
+        expect(shouldDismissSwipe(-100, 400, -1)).toBe(true);
+        // a flick: fast, but too short; a light touch of the mouse must not send it away / щелчок: быстро, но коротко
+        expect(shouldDismissSwipe(60, 400, 2)).toBe(false);
+        expect(shouldDismissSwipe(79, 400, 2)).toBe(false);
+        // a path, but not quick: it is carried about, and it stays / путь есть, но не быстро: тост носят, и он остаётся
+        expect(shouldDismissSwipe(150, 400, 0.6)).toBe(false);
         // a fling back towards the start does not count / рывок обратно к началу не в счёт
-        expect(shouldDismissSwipe(60, 400, -0.8)).toBe(false);
-        // slow and short: it comes back / медленно и коротко: возвращается
-        expect(shouldDismissSwipe(60, 400, 0.1)).toBe(false);
+        expect(shouldDismissSwipe(100, 400, -1)).toBe(false);
     });
 
     it('does not close what was not carried, nor what has no width', () => {
@@ -66,6 +67,6 @@ describe('shouldDismissSwipe', () => {
     it('takes a ratio of its own and ignores a broken one', () => {
         expect(shouldDismissSwipe(100, 400, 0, 0.25)).toBe(true);
         expect(shouldDismissSwipe(100, 400, 0, Number.NaN)).toBe(false);
-        expect(shouldDismissSwipe(160, 400, 0, Number.NaN)).toBe(true);
+        expect(shouldDismissSwipe(200, 400, 0, Number.NaN)).toBe(true);
     });
 });

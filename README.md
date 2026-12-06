@@ -439,7 +439,7 @@ toast.defaults({ position: 'bottomRight' })
 toast.info('Here', { position: 'topLeft' }) // one toast elsewhere
 ```
 
-A toast is **swiped away sideways** with a finger or a mouse (handy on a phone): it follows the finger and goes when carried 40% of its width or flung, otherwise it comes back; the time stands while it is in the hand. It does not start from a button, a link or a field, and the vertical move stays with the page scroll. `swipeToClose: false` keeps a toast, `toast.defaults({ swipeToClose: false })` keeps all of them (the cross stays as it was, so the keyboard has its way).
+A toast is **swiped away sideways** with a finger or a mouse (handy on a phone): it follows the finger and goes when carried half of its width or flung hard (quick and a fifth of its width at least), otherwise it comes back, so it can be carried about and let go; the time stands while it is in the hand. It does not start from a button, a link or a field, and the vertical move stays with the page scroll. `swipeToClose: false` keeps a toast, `toast.defaults({ swipeToClose: false })` keeps all of them (the cross stays as it was, so the keyboard has its way).
 
 There is no overlay `question` in this kit — that is confirm, not toast. Buttons on a toast, if needed:
 

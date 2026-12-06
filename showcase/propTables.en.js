@@ -1347,7 +1347,7 @@ export const propTablesEn = {
         r('position', "'topRight' | 'topLeft' | 'topCenter' | 'bottomRight' | 'bottomLeft' | 'bottomCenter' | 'center'", 'from defaults', 'Where the toast stands'),
         r('actions', '{ label, onClick }[]', '[]', 'Buttons in the toast; with no title there is no cross unless closable is asked'),
         r('icon / closable / progress / surface', '', '', 'The icon, the cross, the time bar, the surface (glass | flat)'),
-        r('swipeToClose', 'boolean', 'true', 'The toast is swiped away sideways with a finger or a mouse: it follows the finger and goes when carried 40% of its width or flung, and comes back otherwise; the time stands while it is in the hand. It does not start from a button, a link or a field; the vertical move is left to the page scroll. false keeps the toast (for one in toast(), for all in toast.defaults())'),
+        r('swipeToClose', 'boolean', 'true', 'The toast is swiped away sideways with a finger or a mouse: it follows the finger and goes when carried half of its width or flung hard (quick and a fifth of its width at least), and comes back otherwise; the time stands while it is in the hand. It does not start from a button, a link or a field; the vertical move is left to the page scroll. false keeps the toast (for one in toast(), for all in toast.defaults())'),
         r('loading', 'boolean', 'false', 'Work in progress: a spinner, no timeout, aria-busy. Finish it with a toast of the same id and replace: it takes its place'),
         r('id / replace / once', 'string / boolean / boolean', '', 'id names the toast; replace swaps the toast with that id where it stands and restarts its time; once does not show a second one'),
         r('onClosed', '() => void', '', 'The toast closed'),

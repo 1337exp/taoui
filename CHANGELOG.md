@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.4.2
+
+A patch: nothing to migrate.
+
+- **`toast` swipe: less sensitive, a toast can be carried about.** A light touch or a flick of the mouse sent the toast away («touched it and it flew off»; in iziToast it could be dragged back and forth at ease). The fling was a speed of 0.5 px/ms over 24 px, which a flick of a finger gives at once. Now a fling needs **0.8 px/ms and a path of a fifth of the width at least**, and without a fling the toast goes when carried **half** of its width (it was 40%). A short pull, a quick flick and a slow carry to the middle all come back. `TOAST_SWIPE_FLING_MIN` (px) became `TOAST_SWIPE_FLING_MIN_RATIO` (a share of the width). Reported by the owner. `tests/toastSwipe.test.ts`, `tests/toast.swipe.test.ts`.
+
 ## 6.4.1
 
 A patch: nothing to migrate.

@@ -70,14 +70,33 @@ describe('a toast swiped away', () => {
         expect(Number(el.style.opacity)).toBeLessThan(1);
         await wait(10);
         expect(el.classList.contains('tao-toast--swiping')).toBe(true);
-        pointer(el, 'pointermove', 300, 50, { timeStamp: 800 });
-        pointer(el, 'pointerup', 300, 50, { timeStamp: 800 });
+        pointer(el, 'pointermove', 340, 50, { timeStamp: 800 });
+        pointer(el, 'pointerup', 340, 50, { timeStamp: 800 });
         // it goes out of sight where it went, and is marked so that the viewport's leave does not draw it back to the middle
         expect(el.style.opacity).toBe('0');
         expect(el.hasAttribute('data-tao-swiped')).toBe(true);
         await wait(400);
         expect(closed).toHaveBeenCalledTimes(1);
         expect(count()).toBe(0);
+    });
+
+    it('stays when it is only touched: a light pull, even a quick one, is not a fling', async () => {
+        const el = await shown();
+        // 50 px in 40 ms, a flick of the mouse / 50 px за 40 мс, взмах мыши
+        pointer(el, 'pointerdown', 100, 50, { timeStamp: 0 });
+        pointer(el, 'pointermove', 125, 50, { timeStamp: 20 });
+        pointer(el, 'pointermove', 150, 50, { timeStamp: 40 });
+        pointer(el, 'pointerup', 150, 50, { timeStamp: 40 });
+        await wait(450);
+        expect(count()).toBe(1);
+        expect(el.style.transform).toBe('');
+        // carried to the middle and let go slowly: it is carried about, it stays / донесён до середины и отпущен медленно: тост носят, он остаётся
+        pointer(el, 'pointerdown', 100, 50, { timeStamp: 0 });
+        pointer(el, 'pointermove', 200, 50, { timeStamp: 400 });
+        pointer(el, 'pointermove', 280, 50, { timeStamp: 800 });
+        pointer(el, 'pointerup', 280, 50, { timeStamp: 800 });
+        await wait(450);
+        expect(count()).toBe(1);
     });
 
     it('goes to the left as well', async () => {
@@ -87,9 +106,9 @@ describe('a toast swiped away', () => {
         expect(count()).toBe(0);
     });
 
-    it('goes on a fling that is short', async () => {
+    it('goes on a quick fling of a fifth of its width', async () => {
         const el = await shown();
-        swipe(el, 80);
+        swipe(el, 100);
         await wait(400);
         expect(count()).toBe(0);
     });
