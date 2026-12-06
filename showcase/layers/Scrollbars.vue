@@ -6,9 +6,9 @@ import { tr } from '../i18n.js'
 
 defineOptions({ name: 'Scrollbars' })
 
-// The scrollbars of the kit are thin (6px) and wear the accent. Four hooks change that, on the page or on one block; a class gives the
+// The scrollbars of the kit are thin (6px) with a quiet neutral thumb. Four hooks change that, on the page or on one block; a class gives the
 // browser's own back. The sample below wears the hooks on itself, so only it changes; the code is what you would write.
-// Полосы прокрутки набора тонкие (6px) и носят акцент. Четыре крючка это меняют, на странице или на одном блоке; класс возвращает
+// Полосы прокрутки набора тонкие (6px) с тихим нейтральным бегунком. Четыре крючка это меняют, на странице или на одном блоке; класс возвращает
 // родные. Образец носит крючки на себе, поэтому меняется только он; код — то, что вы бы написали.
 const DEFAULT_SIZE = 6
 const size = ref(DEFAULT_SIZE)
@@ -61,7 +61,7 @@ function reset() {
         </div>
         <div class="scrollbars__field">
           <span>{{ tr('Thumb', 'Бегунок') }} <small>--tao-scrollbar-thumb</small></span>
-          <TaoColorInput v-model="thumb" :disabled="native" clearable :placeholder="tr('Not set: the accent', 'Не задан: акцент')" :aria-label="tr('Thumb colour', 'Цвет бегунка')" />
+          <TaoColorInput v-model="thumb" :disabled="native" clearable :placeholder="tr('Not set: neutral', 'Не задан: нейтральный')" :aria-label="tr('Thumb colour', 'Цвет бегунка')" />
         </div>
         <TaoSwitch v-model="track" :disabled="native" :label="tr('Show the track', 'Показать дорожку')" />
         <div class="scrollbars__field">
@@ -89,7 +89,7 @@ function reset() {
         </div>
         <pre tabindex="0" :aria-label="tr('The code', 'Код')"><code>{{ css }}</code></pre>
         <p class="scrollbars__note">
-          {{ tr('The hooks work on the page, on a block and on a component; the colours are read where the scroll is, so a block with another theme gets its own accent. In Firefox only the width (thin or auto) and the colours apply: it has no pixels.', 'Крючки работают на странице, на блоке и на компоненте; цвета читаются там, где прокрутка, поэтому блок с другой темой получает свой акцент. В Firefox применяются только ширина (thin или auto) и цвета: пикселей там нет.') }}
+          {{ tr('The hooks work on the page, on a block and on a component; the colours are read where the scroll is, so a block with another theme gets its own colours. In Firefox only the width (thin or auto) and the colours apply: it has no pixels.', 'Крючки работают на странице, на блоке и на компоненте; цвета читаются там, где прокрутка, поэтому блок с другой темой получает свои цвета. В Firefox применяются только ширина (thin или auto) и цвета: пикселей там нет.') }}
         </p>
       </div>
     </div>

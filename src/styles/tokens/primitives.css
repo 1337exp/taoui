@@ -170,11 +170,11 @@
 
     /* ---------- Scrollbars / Полосы прокрутки ----------
        The thin scrollbar of base.css. The size and the Firefox width are set here; the colours are hooks that are not set (they are
-       read with a fallback where the scroll is, so a block with another theme gets its own accent):
-       --tao-scrollbar-thumb: <colour>;   the thumb, the accent by default
+       read with a fallback where the scroll is, so a block with another theme gets its own colours):
+       --tao-scrollbar-thumb: <colour>;   the thumb, a neutral grey by default (the accent before 6.13.0)
        --tao-scrollbar-track: <colour>;   the track, transparent by default
        Тонкая полоса из base.css. Размер и ширина для Firefox заданы здесь; цвета — крючки, которые не заданы (читаются с запасным
-       значением там, где прокрутка, поэтому блок с другой темой получает свой акцент). */
+       значением там, где прокрутка, поэтому блок с другой темой получает свои цвета). */
     --tao-scrollbar-size: 6px;
     --tao-scrollbar-width: thin; /* Firefox has no pixels: thin | auto | none */
 

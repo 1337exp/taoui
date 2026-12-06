@@ -37,15 +37,16 @@ html {
     background-color: var(--tao-color-selection);
 }
 
-/* Scrollbar: thin, the accent for the thumb. Four hooks set on the page, a block or a component, nothing else to override:
-   --tao-scrollbar-size (px, 6px), --tao-scrollbar-thumb (the accent), --tao-scrollbar-track (transparent),
+/* Scrollbar: thin, a quiet neutral thumb (the muted text at 70%: about 3:1 on the page in both themes; 6.13.0, before that
+   the accent). Four hooks set on the page, a block or a component, nothing else to override:
+   --tao-scrollbar-size (px, 6px), --tao-scrollbar-thumb (neutral), --tao-scrollbar-track (transparent),
    --tao-scrollbar-width (Firefox, which has no pixels: thin | auto | none). The class tao-native-scrollbars on <html>, or on any
    block, gives the browser's own scrollbars back for everything inside it. The colours are read where the scroll is, so a block
-   with another theme gets its own accent.
-   Полоса прокрутки: тонкая, бегунок акцентный. Четыре крючка на странице, блоке или компоненте, больше ничего переопределять
-   не нужно: --tao-scrollbar-size (px, 6px), --tao-scrollbar-thumb (акцент), --tao-scrollbar-track (прозрачная),
+   with another theme gets its own colours.
+   Полоса прокрутки: тонкая, бегунок тихий нейтральный (приглушённый текст на 70%: около 3:1 к странице в обеих темах; 6.13.0,
+   раньше акцент). Четыре крючка на странице, блоке или компоненте, больше ничего переопределять не нужно: --tao-scrollbar-size (px, 6px), --tao-scrollbar-thumb (нейтральный), --tao-scrollbar-track (прозрачная),
    --tao-scrollbar-width (Firefox, у него нет пикселей: thin | auto | none). Класс tao-native-scrollbars на <html> или на любом блоке
-   возвращает родные полосы всему внутри. Цвета читаются там, где прокрутка, поэтому блок с другой темой получает свой акцент. */
+   возвращает родные полосы всему внутри. Цвета читаются там, где прокрутка, поэтому блок с другой темой получает свои цвета. */
 :not(.tao-native-scrollbars, .tao-native-scrollbars *)::-webkit-scrollbar {
     width: var(--tao-scrollbar-size, 6px);
     height: var(--tao-scrollbar-size, 6px);
@@ -56,8 +57,14 @@ html {
 }
 
 :not(.tao-native-scrollbars, .tao-native-scrollbars *)::-webkit-scrollbar-thumb {
-    background: var(--tao-scrollbar-thumb, var(--tao-color-accent));
+    background: var(--tao-scrollbar-thumb, color-mix(in srgb, var(--tao-color-text-muted) 70%, transparent));
     border-radius: var(--tao-radius-full);
+}
+
+/* where the two bars meet: the track, not the white square of the browser (6.13.0) / где сходятся две полосы: дорожка, а не белый
+   квадрат браузера (6.13.0) */
+:not(.tao-native-scrollbars, .tao-native-scrollbars *)::-webkit-scrollbar-corner {
+    background: var(--tao-scrollbar-track, transparent);
 }
 
 /* Firefox has no ::-webkit-scrollbar: the standard properties, and only there (Chrome 121+ understands them too and would then
@@ -66,7 +73,7 @@ html {
 @supports not selector(::-webkit-scrollbar) {
     :not(.tao-native-scrollbars, .tao-native-scrollbars *) {
         scrollbar-width: var(--tao-scrollbar-width, thin);
-        scrollbar-color: var(--tao-scrollbar-thumb, var(--tao-color-accent)) var(--tao-scrollbar-track, transparent);
+        scrollbar-color: var(--tao-scrollbar-thumb, color-mix(in srgb, var(--tao-color-text-muted) 70%, transparent)) var(--tao-scrollbar-track, transparent);
     }
 }
 

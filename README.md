@@ -375,7 +375,7 @@ const saveText = computed(() => (locale.value.code.startsWith('ru') ? 'Сохр�
 
 `taoLocale()` answers only with the global language, so a block with its own language and a page rendered on the server would not be seen by it.
 
-Scrollbars are thin (6px) with the accent thumb. To change them, set `--tao-scrollbar-size`, `--tao-scrollbar-thumb`, `--tao-scrollbar-track` (and `--tao-scrollbar-width` for Firefox) on the page or on a block; the class `tao-native-scrollbars` on `<html>` or on a block gives the browser's own back. A panel with sliders is in the showcase, under «Layers and theming».
+Scrollbars are thin (6px) with a quiet neutral thumb. To change them (`--tao-scrollbar-thumb: var(--tao-color-accent)` brings back the accent of the versions before 6.13.0), set `--tao-scrollbar-size`, `--tao-scrollbar-thumb`, `--tao-scrollbar-track` (and `--tao-scrollbar-width` for Firefox) on the page or on a block; the class `tao-native-scrollbars` on `<html>` or on a block gives the browser's own back. A panel with sliders is in the showcase, under «Layers and theming».
 
 Which language to start with: `detectTaoLanguage(['en', 'ru'])` answers with the one of your languages that the browser prefers (`ru-RU` fits `ru`), for example `saved ?? detectTaoLanguage(['en', 'ru'])`; on a server pass the wishes of the request: `{ requested: parseAcceptLanguage(header) }`.
 

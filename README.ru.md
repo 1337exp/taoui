@@ -373,7 +373,7 @@ const saveText = computed(() => (locale.value.code.startsWith('ru') ? 'Сохр�
 
 `taoLocale()` отвечает только общим языком, поэтому блок со своим языком и страницу, собранную на сервере, она не увидит.
 
-Полосы прокрутки тонкие (6px) с акцентным бегунком. Чтобы изменить, задайте `--tao-scrollbar-size`, `--tao-scrollbar-thumb`, `--tao-scrollbar-track` (и `--tao-scrollbar-width` для Firefox) на странице или на блоке; класс `tao-native-scrollbars` на `<html>` или на блоке возвращает родные. Панель с ползунками есть в шоукейсе, в разделе «Слои и темизация».
+Полосы прокрутки тонкие (6px) с тихим нейтральным бегунком. Чтобы изменить (`--tao-scrollbar-thumb: var(--tao-color-accent)` возвращает акцент версий до 6.13.0), задайте `--tao-scrollbar-size`, `--tao-scrollbar-thumb`, `--tao-scrollbar-track` (и `--tao-scrollbar-width` для Firefox) на странице или на блоке; класс `tao-native-scrollbars` на `<html>` или на блоке возвращает родные. Панель с ползунками есть в шоукейсе, в разделе «Слои и темизация».
 
 С какого языка начать: `detectTaoLanguage(['en', 'ru'])` отвечает тем из ваших языков, который предпочитает браузер (`ru-RU` подходит к `ru`), например `saved ?? detectTaoLanguage(['en', 'ru'])`; на сервере передайте пожелания запроса: `{ requested: parseAcceptLanguage(header) }`.
 

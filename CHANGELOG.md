@@ -1,8 +1,10 @@
 # Changelog
 
-## 6.12.1
+## 6.13.0
 
-A patch: a one-row toolbar keeps its own height. Nothing to migrate.
+A minor: quiet scrollbars, and a one-row toolbar keeps its own height. Nothing to migrate; to keep the accent scrollbars set `--tao-scrollbar-thumb: var(--tao-color-accent)` on the page.
+
+- **Scrollbars are neutral by default.** The thumb is the muted text at 70% (`color-mix`, so it sits on any surface; about 3:1 on the page in both themes) instead of the accent. The accent is for what matters, and a screen with an editor, a list and a table had three or four accent stripes. The corner where the two bars of a block meet is the track now, not a white square on a dark page. The hooks are the same (`--tao-scrollbar-thumb`, `-track`, `-size`, `-width`, the class `tao-native-scrollbars`). README, the showcase (Layers and theming: Scrollbars), `tests/scrollbars.test.ts`.
 
 - **`TaoToolbar` with `overflow` no longer grows in a flex column.** It had `flex: 1 1 auto` to fill the width it measures, but a flex item grows along the main axis, and in a column that is the height: a toolbar above a field that fills a column (TaoEditor in a side pane) took half of it. Now `flex: 0 1 auto`; the width is still `width: 100%`, so in a row nothing changes (checked in the browser: the same widths of the bar and its neighbours with and without growing). Found in the Storyteller app. `tests/toolbar-flex.test.ts`.
 
