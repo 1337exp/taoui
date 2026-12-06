@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.10.1
+
+A patch: two fixes found in the Storyteller app. Nothing to migrate.
+
+- **A slot given under a condition is drawn when it comes later** (`<template v-if="draft" #suffix>`). `TaoListItem` (`prefix`, `suffix`, `action`), `TaoCard` (the content block, `corner`, media only), `TaoMarquee` and the bracketed percent of `TaoProgress` asked the slots in a `computed`; the object of slots is not reactive, so the first answer stayed: a draft mark that appeared after the first render was never shown, and one taken away left an empty wrapper. They ask at render time now; `src/slots.ts` says so. `tests/slots-late.test.ts`.
+- **`TaoPopover` leaves the focus to a control inside that took it** (`autofocus` on the field of a short form, such as the message of a commit): the panel took the focus back right after, and the first keys typed went nowhere. Without such a control the panel takes the focus as before. `tests/overlays.test.ts`.
+
 ## 6.10.0
 
 A minor: one new component and one new section of the locale. Nothing to migrate. An app with its own locale built from the full `TaoLocale` type (not `setTaoLocale` with a few keys) adds the section `tagInput`.

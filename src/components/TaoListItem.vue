@@ -47,9 +47,12 @@ const slots = useSlots();
 // a slot counts when it draws something, not when it merely exists (see src/slots.ts)
 const has = (name: string) => slotHas(slots, name);
 
-const hasAction = computed(() => has('action'));
-const hasPrefix = computed(() => has('prefix'));
-const hasSuffix = computed(() => has('suffix'));
+// asked at render time, not in a computed: the object of slots is not reactive, and a slot given under a condition comes
+// and goes with the render of the parent / спрашивается при рендере, не в computed: объект слотов не реактивный, а слот,
+// данный по условию, появляется и пропадает с рендером родителя
+const hasAction = () => has('action');
+const hasPrefix = () => has('prefix');
+const hasSuffix = () => has('suffix');
 const hasDescription = computed(() => Boolean(props.description || has('description')));
 
 function onHitClick(event: MouseEvent) {
@@ -72,7 +75,7 @@ function onHitClick(event: MouseEvent) {
                 'tao-list-item--disabled': disabled,
                 'tao-list-item--active': active,
                 'tao-list-item--clickable': clickable,
-                'tao-list-item--has-action': hasAction,
+                'tao-list-item--has-action': hasAction(),
                 'tao-list-item--action-always': actionAlways,
             },
         ]"
@@ -87,7 +90,7 @@ function onHitClick(event: MouseEvent) {
             :aria-current="clickable && selected ? 'true' : undefined"
             @click="onHitClick"
         >
-            <span v-if="hasPrefix" class="tao-list-item__prefix">
+            <span v-if="hasPrefix()" class="tao-list-item__prefix">
                 <slot name="prefix" />
             </span>
             <span class="tao-list-item__text">
@@ -98,12 +101,12 @@ function onHitClick(event: MouseEvent) {
                     <slot name="description">{{ description }}</slot>
                 </span>
             </span>
-            <span v-if="hasSuffix" class="tao-list-item__suffix">
+            <span v-if="hasSuffix()" class="tao-list-item__suffix">
                 <slot name="suffix" />
             </span>
         </component>
         <div
-            v-if="hasAction"
+            v-if="hasAction()"
             class="tao-list-item__action"
             @click.stop
             @keydown.stop

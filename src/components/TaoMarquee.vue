@@ -178,7 +178,10 @@ defineExpose({
     measure,
 });
 
-const hasSlot = computed(() => has('default'));
+// asked at render time, not in a computed: the object of slots is not reactive, and a slot given under a condition comes
+// and goes with the render of the parent / спрашивается при рендере, не в computed: объект слотов не реактивный, а слот,
+// данный по условию, появляется и пропадает с рендером родителя
+const hasSlot = () => has('default');
 </script>
 
 <template>
@@ -202,17 +205,17 @@ const hasSlot = computed(() => has('default'));
     >
         <!-- the hidden copy that measures the natural width / скрытая копия для замера -->
         <span ref="meter" class="tao-marquee__meter" aria-hidden="true" inert>
-            <slot v-if="hasSlot" />
+            <slot v-if="hasSlot()" />
             <template v-else>{{ text }}</template>
         </span>
         <span class="tao-marquee__track" :style="trackStyle">
             <span class="tao-marquee__item">
-                <slot v-if="hasSlot" />
+                <slot v-if="hasSlot()" />
                 <template v-else>{{ text }}</template>
             </span>
             <!-- the next rounds: hidden from a screen reader and out of the tab order / следующие круги: скрыты и без Tab -->
             <span v-for="n in copies - 1" :key="n" class="tao-marquee__item" aria-hidden="true" inert>
-                <slot v-if="hasSlot" />
+                <slot v-if="hasSlot()" />
                 <template v-else>{{ text }}</template>
             </span>
         </span>

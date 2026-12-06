@@ -88,17 +88,18 @@ const slots = useSlots();
 // a slot counts when it draws something, not when it merely exists (see src/slots.ts)
 const has = (name: string) => slotHas(slots, name);
 
-const hasContent = computed(
-    () =>
-        has('header') ||
-        has('title') ||
-        has('sub') ||
-        has('default') ||
-        has('footer'),
-);
+// asked at render time, not in a computed: the object of slots is not reactive, and a slot given under a condition comes
+// and goes with the render of the parent / спрашивается при рендере, не в computed: объект слотов не реактивный, а слот,
+// данный по условию, появляется и пропадает с рендером родителя
+const hasContent = (): boolean =>
+    has('header') ||
+    has('title') ||
+    has('sub') ||
+    has('default') ||
+    has('footer');
 
-const mediaOnly = computed(() => has('media') && !hasContent.value);
-const hasCorner = computed(() => has('corner') || props.closable);
+const mediaOnly = () => has('media') && !hasContent();
+const hasCorner = () => has('corner') || props.closable;
 
 // Only what the user passed goes inline; the defaults come from tokens (see .tao-panel in styles/contexts/surface.css).
 // В inline уходит только то, что передал пользователь; значения по умолчанию — из токенов.
@@ -127,8 +128,8 @@ const showPanelShadow = computed(() => props.shadow && !props.shadowBottomOnly &
             'tao-card--active': active,
             'tao-card--overflow': overflow,
             'tao-card--flush': flush,
-            'tao-card--media-only': mediaOnly,
-            'tao-card--has-corner': hasCorner,
+            'tao-card--media-only': mediaOnly(),
+            'tao-card--has-corner': hasCorner(),
         }]"
         :style="radiusStyle"
     >
@@ -142,7 +143,7 @@ const showPanelShadow = computed(() => props.shadow && !props.shadowBottomOnly &
             <slot name="overlay" />
         </div>
 
-        <div v-if="hasContent" class="tao-card__content" :style="paddingStyle">
+        <div v-if="hasContent()" class="tao-card__content" :style="paddingStyle">
             <div v-if="has('header')" class="tao-card__header"><slot name="header" /></div>
 
             <div v-if="has('title') || has('sub')" class="tao-card__title-block">
@@ -155,7 +156,7 @@ const showPanelShadow = computed(() => props.shadow && !props.shadowBottomOnly &
             <div v-if="has('footer')" class="tao-card__footer"><slot name="footer" /></div>
         </div>
 
-        <div v-if="hasCorner" class="tao-card__corner">
+        <div v-if="hasCorner()" class="tao-card__corner">
             <slot name="corner" />
             <button v-if="closable" type="button" class="tao-card__close" :aria-label="l10n.closeLabel" @click="emit('close', 'button')">
                 <TaoIcon name="tao-close" :size="14" />

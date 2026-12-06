@@ -48,7 +48,6 @@ const slots = useSlots();
 const has = (name: string) => slotHas(slots, name);
 const minW = computed(() => props.minWidth ?? 200);
 const maxW = computed(() => props.maxWidth ?? 400);
-const hasRight = computed(() => has('right'));
 const percentPlace = computed((): 'top' | 'right' | null => {
     if (!props.showPercentage) {
         return null;
@@ -57,9 +56,11 @@ const percentPlace = computed((): 'top' | 'right' | null => {
 });
 const showOverPercent = computed(() => percentPlace.value === 'top');
 const showEndPercent = computed(() => percentPlace.value === 'right');
-const endPercentLabel = computed(() =>
-    hasRight.value ? `(${props.progress}%)` : `${props.progress}%`,
-);
+// asked at render time, not in a computed: the object of slots is not reactive, and a slot given under a condition comes
+// and goes with the render of the parent / спрашивается при рендере, не в computed: объект слотов не реактивный, а слот,
+// данный по условию, появляется и пропадает с рендером родителя
+const endPercentLabel = () =>
+    has('right') ? `(${props.progress}%)` : `${props.progress}%`;
 // The root is the progressbar, so an `aria-label` you give the component lands on the element that has the role (no comment before the root in the template: it would make the component a fragment).
 // Корень — progressbar, поэтому `aria-label`, который вы дали компоненту, попадает на элемент с ролью (комментария перед корнем в шаблоне нет: он сделал бы компонент фрагментом).
 // What a screen reader says: the share, kept inside 0..100 / что читает скринридер: доля, зажатая в 0..100
@@ -121,7 +122,7 @@ const ringStyle = computed(() => ({
 
             <div v-if="has('right') || showEndPercent" class="tao-progress__side">
                 <slot name="right" />
-                <span v-if="showEndPercent" class="tao-progress__percentage">{{ endPercentLabel }}</span>
+                <span v-if="showEndPercent" class="tao-progress__percentage">{{ endPercentLabel() }}</span>
             </div>
         </div>
     </div>

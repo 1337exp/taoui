@@ -12,9 +12,12 @@ export type SlotMap = { readonly [name: string]: ((...args: any[]) => unknown) |
 
 /**
  * Whether a named slot of a component draws anything: the check for `v-if` on a wrapper. Plain slots only (no slot props):
- * it calls the slot with none. Call it at render time, from the template or from a `computed` the template reads.
+ * it calls the slot with none. Call it at render time, from the template or a plain function the template calls, never
+ * from a `computed`: the object of slots is not reactive, so a slot given under a condition (`<template v-if #name>`) that
+ * comes later would never be seen (tests/slots-late.test.ts).
  * Рисует ли что-нибудь именованный слот компонента: проверка для `v-if` на обёртке. Только простые слоты (без пропсов
- * слота): он вызывается без них. Вызывать при рендере, из шаблона или из `computed`, который читает шаблон.
+ * слота): он вызывается без них. Вызывать при рендере, из шаблона или из простой функции, которую зовёт шаблон, но не из
+ * `computed`: объект слотов не реактивный, и слот, данный по условию и пришедший позже, не был бы замечен.
  */
 export function slotHas(slots: SlotMap, name = 'default'): boolean {
     return slotHasContent(slots[name]?.());

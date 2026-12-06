@@ -93,7 +93,13 @@ watch(open, (isOpen) => {
         returnTo = isVirtualAnchor(props.anchor) && document.activeElement instanceof HTMLElement ? document.activeElement : null;
         panelSize.value = resolveSize(host);
         panelDensity.value = resolveDensity(host);
-        void nextTick(() => panelRef.value?.focus({ preventScroll: true }));
+        void nextTick(() => {
+            const panel = panelRef.value;
+            // a control inside that took the focus itself (`autofocus`: the field of a short form) keeps it
+            // элемент внутри, который сам взял фокус (`autofocus`: поле короткой формы), его сохраняет
+            if (!panel || panel.contains(document.activeElement)) return;
+            panel.focus({ preventScroll: true });
+        });
     }
 });
 </script>

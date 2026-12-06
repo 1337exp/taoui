@@ -9,6 +9,7 @@ import TaoDropdownMenu from '../src/components/TaoDropdownMenu.vue';
 import TaoModal from '../src/components/TaoModal.vue';
 import TaoPopover from '../src/components/TaoPopover.vue';
 import TaoFormField from '../src/components/TaoFormField.vue';
+import TaoInput from '../src/components/TaoInput.vue';
 import TaoSelect from '../src/components/TaoSelect.vue';
 import TaoTooltip from '../src/components/TaoTooltip.vue';
 import { readFileSync } from 'node:fs';
@@ -244,6 +245,20 @@ describe('TaoPopover', () => {
         const panel = $('[role="dialog"]');
         expect(panel?.classList.contains('tao-size-small')).toBe(true);
         expect(panel?.classList.contains('tao-density-compact')).toBe(true);
+    });
+
+    it('opening focuses the panel, or the control inside that asks for it with autofocus', async () => {
+        const plain = mountOverlay(TaoPopover, { slots: { trigger, default: () => 'body' } });
+        await plain.find('button').trigger('click');
+        await nextTick();
+        expect(document.activeElement?.getAttribute('role')).toBe('dialog');
+        plain.unmount();
+
+        const form = mountOverlay(TaoPopover, { slots: { trigger, default: () => h(TaoInput, { autofocus: true, 'aria-label': 'message' }) } });
+        await form.find('button').trigger('click');
+        await nextTick();
+        await nextTick();
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('message');
     });
 
     it('Escape and an outside press close it', async () => {
