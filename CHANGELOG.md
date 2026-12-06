@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.8.0
+
+A minor: new props of `TaoProgress`. Nothing to migrate: the bar is as it was.
+
+- **`TaoProgress shape="ring"` and `wavy`: the progress ring of Android** (Material 3 Expressive, the one with a value 0–100). `shape="ring"` draws a circle that fills from the top, clockwise, with the rounded percentage in the middle (`showPercentage`; `right` and the slots still sit beside it); `size` is its side in px (48 by default). `wavy` (the ring only, for now) makes the filled arc a wave that runs along it over a flat pale track, with a gap at both ends; the ring itself never turns. As on Android the wave is calm at 0–10 and from 95, so a share that barely began is a short line and a ring about to close comes to rest as a plain circle; a browser that animates the CSS `d` (Chrome, Edge, Firefox) eases the wave in and out, others switch it. An empty ring is whole (no gap, no dot). The value is the registered `--tao-progress-value`, so a new value fills the ring smoothly (`animated`); under reduced motion the wave stands. `minWidth` / `maxWidth` / `height` stay the bar's. The geometry is shared with `TaoLoader wavy` (`src/wavyRing.ts`, plus `progressWaveAmplitude`). `tests/progress.ring.test.ts`. Asked by the owner.
+
 ## 6.7.1
 
 A patch: the look of `variant="wavy"` is redrawn. Nothing to migrate.

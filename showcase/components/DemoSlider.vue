@@ -18,6 +18,8 @@ const sliderColor = ref(3)
 const sliderLoad = ref(82)
 const sliderBand = ref([20, 65])
 const sliderStrength = ref(25)
+// the rings follow this value: drag it through 10 and 95 to see the wave come and go / кольца следуют этому значению: проведите через 10 и 95, и волна появится и уйдёт
+const ringValue = ref(64)
 // reveal: plain until the fill gets to the zone / reveal: обычная, пока заливка не дошла до зоны
 const strengthZones = [
   { to: 33, tone: 'danger' },
@@ -66,6 +68,22 @@ const colorMarks = ['K', 'J', 'I', 'H', 'G', 'F', 'E', 'D'].map((label, value) =
               <template #right>{{ tr('50 KB', '50кб') }}</template>
             </TaoProgress>
           </div>
+
+          <h3>shape="ring" · wavy</h3>
+          <Tr>
+            <template #en><p><code>shape="ring"</code> draws a circle that fills from the top, clockwise, with the percentage in the middle (<code>size</code> sets its side, 48 by default). <code>wavy</code> makes the filled arc a wave that runs along it over a flat track, as on Android; near 0 and near 100 the wave is calm, so a ring about to close comes to rest as a plain circle.</p></template>
+            <template #ru><p><code>shape="ring"</code> рисует круг, который заполняется сверху по часовой, с процентом в середине (<code>size</code> — его сторона, по умолчанию 48). <code>wavy</code> делает заполненную дугу волной, бегущей по ровному треку, как на Android; у 0 и у 100 волна спокойная, и кольцо, которое вот-вот замкнётся, успокаивается в обычную окружность.</p></template>
+          </Tr>
+          <div class="demo-rings">
+            <TaoProgress shape="ring" wavy :progress="ringValue" :size="64" />
+            <TaoProgress shape="ring" wavy :progress="ringValue" />
+            <TaoProgress shape="ring" :progress="ringValue" />
+            <TaoProgress shape="ring" wavy :progress="ringValue" :size="24" :show-percentage="false" />
+            <TaoProgress shape="ring" wavy :progress="ringValue" :size="32" :show-percentage="false">
+              <template #right>{{ tr('Uploading…', 'Загрузка…') }}</template>
+            </TaoProgress>
+          </div>
+          <TaoSlider v-model="ringValue" show-value class="demo-wide" :label="tr('Value of the rings', 'Значение колец')" />
     
           <h3>TaoSlider</h3>
           <TaoSlider v-model="sliderValue" show-value class="demo-wide" />
@@ -197,3 +215,13 @@ const colorMarks = ['K', 'J', 'I', 'H', 'G', 'F', 'E', 'D'].map((label, value) =
           </div>
   </ShowcaseSection>
 </template>
+
+<style scoped>
+.demo-rings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+</style>

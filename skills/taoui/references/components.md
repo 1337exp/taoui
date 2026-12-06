@@ -599,10 +599,13 @@ Showcase section: `#slider`
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `progress` | `number` | 0 | The fill 0–100, not the bar width |
-| `minWidth / maxWidth` | `number` | 200 / — | The bar width in px |
-| `height` | `number` | 8 | The thickness in px |
-| `showPercentage` | `boolean \| 'top' \| 'right'` | true | true/top — above the bar, right — on the right, false — hide |
-| `animated` | `boolean` | true | Smooth filling |
+| `shape` | `'bar' \| 'ring'` | 'bar' | bar — the line, ring — a circle that fills from the top, clockwise, the percentage in the middle |
+| `wavy` | `boolean` | false | The ring only, for now: the filled arc is a wave running over a flat track (as on Android); calm at 0–10 and 95–100 |
+| `size` | `number` | 48 | The side of the ring in px (ring only) |
+| `minWidth / maxWidth` | `number` | 200 / — | The bar width in px (bar only) |
+| `height` | `number` | 8 | The thickness in px (bar only) |
+| `showPercentage` | `boolean \| 'top' \| 'right'` | true | true/top — above the bar (in the middle of a ring), right — on the right, false — hide |
+| `animated` | `boolean` | true | Smooth filling; a wavy ring also runs its wave |
 
 **Slots, events, notes.** #left / #right — captions. If #right is present, the percentage goes on the right in brackets.
 

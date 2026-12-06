@@ -1,8 +1,8 @@
 /**
- * The path of a wavy ring (the `wavy` look of `TaoLoader`): a circle whose radius swings up and down `waves` times round. Pure, so it is
- * tested without a DOM. Drawn in a 48 × 48 box and scaled by the box, so one path serves every size.
- * Путь волнистого кольца (вид `wavy` у `TaoLoader`): окружность, радиус которой качается вверх-вниз `waves` раз за оборот. Чистая
- * логика, без DOM. Рисуется в поле 48 × 48 и масштабируется им, поэтому один путь годится для любого размера.
+ * The path of a wavy ring (the `wavy` look of `TaoLoader`, the wavy ring of `TaoProgress`): a circle whose radius swings up and down
+ * `waves` times round. Pure, so it is tested without a DOM. Drawn in a 48 × 48 box and scaled by the box, so one path serves every size.
+ * Путь волнистого кольца (вид `wavy` у `TaoLoader`, волнистое кольцо `TaoProgress`): окружность, радиус которой качается вверх-вниз
+ * `waves` раз за оборот. Чистая логика, без DOM. Рисуется в поле 48 × 48 и масштабируется им, поэтому один путь годится для любого размера.
  */
 
 /** The side of the box the path is drawn in. / Сторона поля, в котором рисуется путь. */
@@ -62,6 +62,26 @@ export function wavyRingPath({ waves = WAVY_RING_WAVES, radius = WAVY_RING_RADIU
     }
     return `${points.join('')}Z`;
 }
+
+/**
+ * How high the wave of a progress ring is at `progress` (0..100): none near the start and near the end, the full `amplitude` between,
+ * as on Android. A share that barely began is a dot, not a wave; a ring about to close comes to rest as a plain circle.
+ * Высота волны кольца прогресса при `progress` (0..100): у начала и у конца её нет, между ними — вся `amplitude`, как на Android. Едва
+ * начатая доля — точка, а не волна; кольцо, которое вот-вот замкнётся, успокаивается в обычную окружность.
+ */
+export function progressWaveAmplitude(progress: number, amplitude: number = WAVY_PROGRESS_AMPLITUDE): number {
+    if (!Number.isFinite(progress) || progress <= WAVY_PROGRESS_CALM_BELOW || progress >= WAVY_PROGRESS_CALM_FROM) {
+        return 0;
+    }
+    return Number.isFinite(amplitude) && amplitude > 0 ? amplitude : 0;
+}
+
+/** The wave of a progress ring (a little higher than the loader's: its line is thicker). / Волна кольца прогресса (чуть выше, чем у лоадера: линия толще). */
+export const WAVY_PROGRESS_AMPLITUDE = 1.6;
+/** At or below this share the ring has no wave yet. / На этой доле и ниже волны ещё нет. */
+export const WAVY_PROGRESS_CALM_BELOW = 10;
+/** From this share on the wave has gone. / С этой доли волны уже нет. */
+export const WAVY_PROGRESS_CALM_FROM = 95;
 
 function round(value: number): string {
     return String(Math.round(value * 100) / 100);
