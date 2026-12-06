@@ -106,5 +106,9 @@
     "vitest": "^2.1.9",
     "vue": "^3.5.0",
     "vue-tsc": "^2.0.0"
+  },
+  "overrides": {
+    "@volar/language-core": "2.4.31",
+    "@volar/typescript": "2.4.31"
   }
 }
