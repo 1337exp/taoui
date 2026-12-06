@@ -1268,7 +1268,7 @@ Showcase section: `#dropdown`
 | `tabbable` | `boolean` | true | The button is a Tab stop. Off: it leaves the Tab order (the row has its own menu key) and still opens by a click |
 | `block` | `boolean` | false | The button fills the width and the height of its place and draws nothing of its own (no padding, no background, the corners of its parent): for a trigger that is a whole chip of yours in #button, the project under the main action of TaoNav, an account in a header. The hover and the focus ring go round the chip, the ring inside, so a clipping box does not cut it |
 
-**Slots, events, notes.** #icon — the trigger icon, #button — the whole button content, #item="{ item, id, label, icon }" — your own item face. The select event — the whole item (item.id is its id). shortcut is a ready string to show: the menu neither parses nor listens to it.
+**Slots, events, notes.** #icon — the trigger icon, #button — the whole button content, #item="{ item, id, label, icon }" — your own item face. The select event — the whole item (item.id is its id). shortcut is a ready string to show: the menu neither parses nor listens to it. When some entries have an icon, the others keep an empty place of its size, so the labels start on one line.
 
 ## TaoMenu
 
@@ -1345,7 +1345,7 @@ Showcase section: `#menubar`
 | `menuLabel` | `string` | 'Context menu' | Accessible name of the menu |
 | `closeOnScroll` | `boolean` | true | Close when the page or a scroll container with the point of the menu scrolls (the point moves away from under the menu); a scroll elsewhere does not close it. false keeps it at the screen point. Scrolling inside the menu never closes it |
 
-**Slots, events, notes.** default — the area where the right click (or the Menu key / Shift+F10) opens the menu; the wrapper does not take part in the layout (display: contents). #item — your own item face. Events select — the whole item (item.id is its id), open({ x, y }) — where it opened. On iOS a long press sends no contextmenu: give it a button there.
+**Slots, events, notes.** default — the area where the right click (or the Menu key / Shift+F10) opens the menu; the wrapper does not take part in the layout (display: contents). #item — your own item face. When some entries have an icon, the others keep an empty place of its size, so the labels start on one line. Events select — the whole item (item.id is its id), open({ x, y }) — where it opened. On iOS a long press sends no contextmenu: give it a button there.
 
 ## TaoSpoiler
 

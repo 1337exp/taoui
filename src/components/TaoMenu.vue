@@ -111,6 +111,11 @@ const density = ref<TaoResolvedDensity>('default');
 let closeSubTimer: ReturnType<typeof setTimeout> | undefined;
 
 const enabled = computed(() => props.items.map(isMenuSelectable));
+/**
+ * When some entries have an icon, the others keep an empty place of the same size, so all the labels start on one line.
+ * Если у части пунктов есть иконка, остальные оставляют пустое место того же размера, и подписи начинаются ровно.
+ */
+const withIcons = computed(() => props.items.some((item) => 'icon' in item && !!item.icon));
 const itemId = (index: number) => `${menuId}-item-${index}`;
 const activeId = computed(() => (activeIndex.value >= 0 ? itemId(activeIndex.value) : undefined));
 
@@ -333,6 +338,7 @@ onBeforeUnmount(() => clearTimeout(closeSubTimer));
                         <span v-if="item.type === 'checkbox' || item.type === 'radio'" class="tao-menu__mark" :class="`tao-menu__mark--${item.type}`" aria-hidden="true"></span>
                         <slot name="item" :item="item" :id="'id' in item ? item.id : ''" :label="item.label" :icon="'icon' in item ? item.icon : undefined">
                             <TaoIcon v-if="'icon' in item && item.icon" class="tao-menu__icon" :name="item.icon" />
+                            <span v-else-if="withIcons" class="tao-menu__icon tao-menu__icon--blank" aria-hidden="true"></span>
                             <span class="tao-menu__text">{{ item.label }}</span>
                         </slot>
                         <TaoKbd v-if="'shortcut' in item && item.shortcut" variant="plain" class="tao-menu__shortcut">{{ item.shortcut }}</TaoKbd>
@@ -408,6 +414,13 @@ onBeforeUnmount(() => clearTimeout(closeSubTimer));
 .tao-menu__item--disabled.tao-menu__item--active {
     color: var(--tao-color-text-disabled);
     background: none;
+}
+
+/* the empty place of an icon: an SVG icon is 1em square / пустое место иконки: SVG-иконка это квадрат 1em */
+.tao-menu__icon--blank {
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
 }
 
 .tao-menu__text {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.11.1
+
+A patch: menus line up their labels. Nothing to migrate.
+
+- **An entry without an icon keeps an empty place for it** when other entries of the same menu have one (`TaoMenu`, so `TaoDropdownMenu`, `TaoContextMenu`, `TaoMenubar` and the submenus): «Open» without an icon beside «Duplicate» and «Delete» with icons started its label further left. The place is the size of an icon (1em) and hidden from screen readers; a menu without icons is as before. Found in the Storyteller app. `tests/menu.icons.test.ts`.
+
 ## 6.11.0
 
 A minor: one new built-in icon. Nothing to migrate.
