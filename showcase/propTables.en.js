@@ -1393,7 +1393,7 @@ export const propTablesEn = {
     {
       title: 'TaoLoader',
       rows: [
-        r('variant', "'dots' | 'ring' | 'wavy' | 'pulse' | 'diamonds'", "'dots'", 'The look: four dots / a ring with a turning arc / a wavy ring that fills while a wave runs along it (as on Android) / ripples from a core / four diamonds on two axes that flow into each other: a hollow one crosses to a filled one and takes it in, and a new filled one grows where it stood'),
+        r('variant', "'dots' | 'ring' | 'wavy' | 'pulse' | 'diamonds'", "'dots'", 'The look: four dots / a ring with a turning arc / a wavy arc that goes round a flat ring, grows and shrinks while a wave runs along it (as on Android) / ripples from a core / four diamonds on two axes that flow into each other: a hollow one crosses to a filled one and takes it in, and a new filled one grows where it stood'),
         r('size', "number | string", '80 for dots, 40 for the others', 'The size. A number is px, "40px" works, or small / medium / large (24 / 40 / 64)'),
         r('tone', "'accent' | 'success' | 'danger' | 'warning' | 'info' | 'neutral'", "'accent'", 'A colour role of the theme'),
         r('color', 'string', '—', 'A CSS colour of your own, wins over tone; currentColor takes the text colour around it'),

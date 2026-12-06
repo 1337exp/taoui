@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.7.1
+
+A patch: the look of `variant="wavy"` is redrawn. Nothing to migrate.
+
+- **`TaoLoader` `wavy` looks like the one of Android now.** In 6.7.0 the track was wavy too and the arc stood still, filling the whole ring and emptying it, so the loader read as a cog. As in Material 3 Expressive, the track is now a plain pale circle (`flatRingPath` in `src/wavyRing.ts`) and only the arc is wavy; a gap parts them at both ends. The arc goes round like the `ring` look: its head runs ahead and it grows from a tenth of the ring to three quarters, then its tail catches up; it never vanishes and never closes, and the whole picture turns slowly so neither end stands. The wave still runs along the arc. A fourth number, `--tao-loader-lap` (one step per cycle, 20 steps, 13 whole turns), carries the arc on from where the last cycle left it, so the loop has no jump. Reduced motion: a wavy quarter stands over the flat track and breathes. `tests/wavyRing.test.ts`, `tests/loader.test.ts` (the loop closes, the gap, the flat track). Asked by the owner.
+
 ## 6.7.0
 
 A minor: one new value of an existing prop. Nothing to migrate.

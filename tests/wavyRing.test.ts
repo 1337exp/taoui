@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WAVY_RING_BOX, wavyRingPath } from '../src/wavyRing';
+import { WAVY_RING_BOX, WAVY_RING_RADIUS, flatRingPath, wavyRingPath } from '../src/wavyRing';
 
 /** The points of a path made of `M` and `L`. / Точки пути из `M` и `L`. */
 function points(path: string): { x: number; y: number }[] {
@@ -40,9 +40,38 @@ describe('wavyRingPath', () => {
         }
     });
 
+    it('spreads its length evenly enough over the turn: a share of the path is the same share of the flat track', () => {
+        // the loader puts the arc on the wavy path and the gap on the flat circle by the same share of 100 / лоадер ставит дугу на волнистый путь, а зазор на круг одной и той же долей из 100
+        const list = points(wavyRingPath({ steps: 40 }));
+        list.push(list[0]!);
+        const run = [0];
+        for (let i = 1; i < list.length; i++) {
+            run.push(run[i - 1]! + Math.hypot(list[i]!.x - list[i - 1]!.x, list[i]!.y - list[i - 1]!.y));
+        }
+        const total = run[run.length - 1]!;
+        const worst = Math.max(...run.map((s, i) => Math.abs(s / total - i / (list.length - 1))));
+        expect(worst * 100).toBeLessThan(0.5);
+    });
+
     it('makes sense of a broken shape', () => {
         expect(points(wavyRingPath({ waves: Number.NaN, steps: Number.NaN }))).toHaveLength(10 * 12);
         expect(points(wavyRingPath({ waves: 0, steps: 1 }))).toHaveLength(1 * 4);
         expect(wavyRingPath()).not.toContain('NaN');
+    });
+});
+
+describe('flatRingPath', () => {
+    it('is a plain circle of the radius the wave swings about, starting at the top and going clockwise', () => {
+        const c = WAVY_RING_BOX / 2;
+        const r = WAVY_RING_RADIUS;
+        // two half circles, the first one down the right side (sweep 1: clockwise) / две половины, первая по правой стороне (sweep 1: по часовой)
+        expect(flatRingPath()).toBe(`M${c} ${c - r}A${r} ${r} 0 1 1 ${c} ${c + r}A${r} ${r} 0 1 1 ${c} ${c - r}Z`);
+        expect(wavyRingPath().startsWith(`M${c} ${c - r}L`)).toBe(true);
+    });
+
+    it('makes sense of a broken radius and keeps in the box', () => {
+        expect(flatRingPath(Number.NaN)).toBe(flatRingPath());
+        expect(flatRingPath(-3)).toBe(flatRingPath());
+        expect(flatRingPath(500)).toContain(`A${WAVY_RING_BOX / 2} ${WAVY_RING_BOX / 2} `);
     });
 });
