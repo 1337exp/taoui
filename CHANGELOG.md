@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.12.1
+
+A patch: a one-row toolbar keeps its own height. Nothing to migrate.
+
+- **`TaoToolbar` with `overflow` no longer grows in a flex column.** It had `flex: 1 1 auto` to fill the width it measures, but a flex item grows along the main axis, and in a column that is the height: a toolbar above a field that fills a column (TaoEditor in a side pane) took half of it. Now `flex: 0 1 auto`; the width is still `width: 100%`, so in a row nothing changes (checked in the browser: the same widths of the bar and its neighbours with and without growing). Found in the Storyteller app. `tests/toolbar-flex.test.ts`.
+
 ## 6.12.0
 
 A minor: one new export. Nothing to migrate.

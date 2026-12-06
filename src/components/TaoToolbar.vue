@@ -526,7 +526,8 @@ onBeforeUnmount(() => {
 .tao-toolbar--horizontal.tao-toolbar--overflow {
     box-sizing: border-box;
     flex-wrap: nowrap;
-    flex: 1 1 auto;
+    /* no grow: width 100% already fills a row, and in a flex column growing took the height (6.12.1) / без роста: ширина 100% и так заполняет ряд, а в flex-колонке рост забирал высоту (6.12.1) */
+    flex: 0 1 auto;
     width: 100%;
     min-width: 0;
     max-width: 100%;
