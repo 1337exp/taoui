@@ -11,6 +11,9 @@ export type TaoToastPosition =
     | 'bottomCenter'
     | 'center';
 
+/** The way a toast may be swiped off. / Куда тост можно смахнуть. */
+export type TaoToastSwipeDirection = 'up' | 'down' | 'left' | 'right';
+
 export type TaoToastDisplayMode = 'once' | 'replace';
 
 export interface TaoToastAction {
@@ -30,6 +33,8 @@ export interface TaoToastRecord {
     progress: boolean;
     /** Not set (a record made by hand before 6.4): swiped away, as by default. / Не задано (запись, собранная вручную до 6.4): смахивается, как по умолчанию. */
     swipeToClose?: boolean;
+    /** Not set: by the position of the toast, towards its nearest edge. / Не задано: по позиции тоста, к ближайшему краю. */
+    swipeDirections?: TaoToastSwipeDirection[] | undefined;
     surface: TaoSurface;
     displayMode?: TaoToastDisplayMode;
     dedupeId?: string;
@@ -51,8 +56,10 @@ export interface TaoToastDefaults {
     timeout: number;
     closable: boolean;
     progress: boolean;
-    /** `true` by default: a toast is swiped away sideways. / По умолчанию `true`: тост смахивают вбок. */
+    /** `true` by default: a toast is swiped away, towards its nearest edge. / По умолчанию `true`: тост смахивают к ближайшему краю. */
     swipeToClose: boolean;
+    /** Not set: by the position of the toast (`swipeDirectionsFor`). / Не задано: по позиции тоста. */
+    swipeDirections?: TaoToastSwipeDirection[] | undefined;
     /** Not set: the text of the locale in effect. / Не задан: текст действующей локали. */
     closeLabel?: string | undefined;
     /** `glass` by default; `flat` turns it off. / По умолчанию `glass`; `flat` выключает. */
@@ -72,8 +79,15 @@ export interface TaoToastOptions {
     icon?: string;
     closable?: boolean;
     progress?: boolean;
-    /** Swipe the toast away sideways (a finger or a mouse); `true` by default, `false` keeps it. / Смахивание тоста вбок; по умолчанию `true`, `false` оставляет тост. */
+    /** Swipe the toast away (a finger or a mouse); `true` by default, `false` keeps it. / Смахивание тоста; по умолчанию `true`, `false` оставляет тост. */
     swipeToClose?: boolean;
+    /**
+     * The ways it may be swiped off: towards the nearest edge by default (up at the top, down at the bottom, and sideways in a corner,
+     * towards that side). A sideways swipe at the edge of a narrow screen is the «back» gesture of the phone, so a centred toast goes
+     * up or down only. `[]` is the same as `swipeToClose: false`.
+     * Куда его можно смахнуть: по умолчанию к ближайшему краю (вверх у верхнего, вниз у нижнего, в углу ещё вбок, в ту сторону).
+     */
+    swipeDirections?: TaoToastSwipeDirection[];
     surface?: TaoSurface;
     id?: string;
     once?: boolean;

@@ -7,7 +7,9 @@
  * ширины).
  */
 
-/** A pointer position at a time. / Положение указателя в момент времени. */
+import type { TaoToastPosition, TaoToastSwipeDirection } from './toast/types';
+
+/** A pointer position (along the axis of the swipe) at a time. / Положение указателя (вдоль оси смахивания) в момент времени. */
 export interface SwipeSample {
     /** ms */
     t: number;
@@ -28,21 +30,97 @@ export const TOAST_SWIPE_RATIO = 0.5;
 export const TOAST_SWIPE_FLING_SPEED = 0.8;
 export const TOAST_SWIPE_FLING_MIN_RATIO = 0.2;
 
-export type SwipeIntent = 'pending' | 'swipe' | 'scroll';
+/** A toast is short: up and down its way is counted from twice its height, but never under this, px. / Тост низкий: вверх-вниз путь считается от двух его высот, но не меньше этого, px. */
+export const TOAST_SWIPE_MIN_SPAN = 120;
+/**
+ * A touch that starts this close to the left or the right edge of the screen is the «back» gesture of the phone, not a swipe of the
+ * toast, px.
+ * Касание, начатое так близко к левому или правому краю экрана, это жест «назад» телефона, а не смахивание тоста, px.
+ */
+export const TOAST_SWIPE_EDGE = 24;
+
+export type SwipeAxis = 'x' | 'y';
 
 /**
- * What a touch that moved `dx`, `dy` px from where it began is: nothing yet (under the slop), a swipe of the toast (sideways) or a
- * scroll of the page (up and down: the toast is left alone).
- * Чем стало касание, сдвинувшееся на `dx`, `dy` px от начала: пока ничем (меньше порога), смахиванием тоста (вбок) или прокруткой
- * страницы (вверх-вниз: тост не трогаем).
+ * Where a toast may be swiped by default: towards its nearest edge. At the top it goes up, at the bottom down, in a corner also sideways
+ * towards that side. A centred toast goes up or down only: a sideways swipe on a narrow screen starts next to the edge, where the
+ * phone's «back» gesture is. A toast in the middle of the screen (`center`) has no nearest edge: both ways.
+ * Куда тост смахивают по умолчанию: к ближайшему краю. Верхний уходит вверх, нижний вниз, угловой ещё и вбок, в свою сторону.
+ * Тост по центру уходит только вверх или вниз: боковой жест на узком экране начинается у края, где живёт жест «назад» телефона.
+ * У тоста посреди экрана (`center`) ближайшего края нет: оба пути.
  */
-export function swipeIntent(dx: number, dy: number): SwipeIntent {
+export function swipeDirectionsFor(position: TaoToastPosition): TaoToastSwipeDirection[] {
+    switch (position) {
+        case 'topRight':
+            return ['up', 'right'];
+        case 'topLeft':
+            return ['up', 'left'];
+        case 'topCenter':
+            return ['up'];
+        case 'bottomRight':
+            return ['down', 'right'];
+        case 'bottomLeft':
+            return ['down', 'left'];
+        case 'bottomCenter':
+            return ['down'];
+        default:
+            return ['up', 'down'];
+    }
+}
+
+/** Which axes the directions lie on. / На каких осях лежат направления. */
+export function swipeAxes(directions: readonly TaoToastSwipeDirection[]): { x: boolean; y: boolean } {
+    return {
+        x: directions.includes('left') || directions.includes('right'),
+        y: directions.includes('up') || directions.includes('down'),
+    };
+}
+
+/** Is a move of this sign (−1 left or up, 1 right or down) along the axis one of the directions? / Входит ли ход этого знака вдоль оси в направления? */
+export function swipeAllows(directions: readonly TaoToastSwipeDirection[], axis: SwipeAxis, sign: number): boolean {
+    if (sign === 0) {
+        return false;
+    }
+    const way: TaoToastSwipeDirection = axis === 'x' ? (sign < 0 ? 'left' : 'right') : sign < 0 ? 'up' : 'down';
+    return directions.includes(way);
+}
+
+/**
+ * What a touch that moved `dx`, `dy` px from where it began is: nothing yet (under the slop), a swipe along an axis the toast may go on
+ * (`'x'`, `'y'`), or nothing of the toast's (`'none'`: it goes the other way, the page scrolls, the toast is left alone).
+ * Чем стало касание, сдвинувшееся на `dx`, `dy` px от начала: пока ничем (меньше порога), смахиванием вдоль оси, по которой тост
+ * может уходить (`'x'`, `'y'`), или не делом тоста (`'none'`: идёт в другую сторону, страница прокручивается, тост не трогаем).
+ */
+export function swipeAxis(dx: number, dy: number, directions: readonly TaoToastSwipeDirection[]): 'pending' | 'none' | SwipeAxis {
     const ax = Math.abs(dx);
     const ay = Math.abs(dy);
     if (Math.max(ax, ay) < TOAST_SWIPE_SLOP) {
         return 'pending';
     }
-    return ax >= ay ? 'swipe' : 'scroll';
+    const axis: SwipeAxis = ax >= ay ? 'x' : 'y';
+    return swipeAxes(directions)[axis] ? axis : 'none';
+}
+
+/** How far a swipe along the axis has to go, as a base for the shares: the width, or up and down twice the height (not under the minimum). / От чего считать доли пути. */
+export function swipeSpan(axis: SwipeAxis, width: number, height: number): number {
+    return axis === 'x' ? width : Math.max(height * 2, TOAST_SWIPE_MIN_SPAN);
+}
+
+/**
+ * Where the toast stands for a move `d` along the axis: as far as the finger when the toast may go that way, and held back (it gives a
+ * little, up to about 20 px, and no more) when it may not, so it feels pulled on a rubber, not stuck.
+ * Где стоит тост при ходе `d` вдоль оси: за пальцем, если туда можно, и придержан (чуть поддаётся, до 20 px), если нельзя.
+ */
+export function swipeOffset(d: number, directions: readonly TaoToastSwipeDirection[], axis: SwipeAxis): number {
+    if (swipeAllows(directions, axis, Math.sign(d))) {
+        return d;
+    }
+    return d / (1.5 + Math.abs(d) / 20);
+}
+
+/** Does a touch at this x start in the strip at the edge of the screen? / Начато ли касание в полосе у края экрана? */
+export function swipeStartsAtEdge(x: number, viewportWidth: number): boolean {
+    return x < TOAST_SWIPE_EDGE || x > viewportWidth - TOAST_SWIPE_EDGE;
 }
 
 /** How opaque the toast is when carried `dx` px: it fades towards the edge, but never to nothing before it is let go. / Насколько тост прозрачен на `dx` px. */

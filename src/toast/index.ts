@@ -9,6 +9,7 @@ import type {
     TaoToastPosition,
     TaoToastPromiseTexts,
     TaoToastRecord,
+    TaoToastSwipeDirection,
     TaoToastType,
 } from './types';
 
@@ -21,6 +22,7 @@ export type {
     TaoToastOptions,
     TaoToastPosition,
     TaoToastRecord,
+    TaoToastSwipeDirection,
     TaoToastType,
 };
 
@@ -98,6 +100,7 @@ function show(options: TaoToastOptions): TaoToastHandle {
         closable: options.closable !== undefined ? options.closable : title || !actions.length ? toastDefaults.closable : false,
         progress: options.progress ?? toastDefaults.progress,
         swipeToClose: options.swipeToClose ?? toastDefaults.swipeToClose,
+        swipeDirections: options.swipeDirections ?? toastDefaults.swipeDirections,
         surface: options.surface ?? toastDefaults.surface,
         displayMode,
         dedupeId,
@@ -112,7 +115,7 @@ function show(options: TaoToastOptions): TaoToastHandle {
 type Shortcut = (message: string, options?: Omit<TaoToastOptions, 'message' | 'type'>) => TaoToastHandle;
 
 export interface TaoToastApi {
-    /** `toast({ message, title?, type?, timeout?, position?, icon?, closable?, progress?, swipeToClose?, surface?, id?, once?, replace?, actions?, onClosed?, loading? })`. */
+    /** `toast({ message, title?, type?, timeout?, position?, icon?, closable?, progress?, swipeToClose?, swipeDirections?, surface?, id?, once?, replace?, actions?, onClosed?, loading? })`. */
     (options: TaoToastOptions): TaoToastHandle;
     success: Shortcut;
     danger: Shortcut;

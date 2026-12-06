@@ -62,7 +62,7 @@ function fireLoading(fail) {
   <ShowcaseSection id="toast" :tables="propTables['toast']">
     <h2>toast()</h2>
           <p>{{ tr('Notifications from one object: it shows at once and gives back a handle (id, dismiss).', 'Уведомления одним объектом: показ сразу, в ответ ручка (id, dismiss).') }}</p>
-          <p>{{ tr('A toast is swiped away sideways (a finger or a mouse): try it. swipeToClose: false keeps it.', 'Тост можно смахнуть вбок (пальцем или мышью): попробуйте. swipeToClose: false оставляет его.') }}</p>
+          <p>{{ tr('A toast is swiped away towards its nearest edge (a finger or a mouse): a top one up, a bottom one down, a corner one also sideways. Try it. swipeToClose: false keeps it.', 'Тост можно смахнуть к ближайшему краю (пальцем или мышью): верхний вверх, нижний вниз, угловой ещё и вбок. Попробуйте. swipeToClose: false оставляет его.') }}</p>
 
           <div class="button-row">
             <TaoButton variant="primary" @click="fireToast('success')">success</TaoButton>
@@ -105,9 +105,13 @@ sync.dismiss() // {{ tr('closes it by hand', 'закрыть вручную') }}
 
 toast.defaults({ closeLabel: 'Dismiss notification' })
 
-// {{ tr('swiped away sideways by default; off for one toast or for all', 'смахивается вбок по умолчанию; выключить для одного тоста или для всех') }}
+// {{ tr('swiped away towards its nearest edge by default; off for one toast or for all', 'смахивается к ближайшему краю по умолчанию; выключить для одного тоста или для всех') }}
 toast({ message: '{{ tr('Stays', 'Остаётся') }}', swipeToClose: false })
-toast.defaults({ swipeToClose: false })</code></pre>
+toast.defaults({ swipeToClose: false })
+
+// {{ tr('the ways it goes: up and down for a top one, sideways in a corner; your own for one toast or for all', 'куда уходит: верхний вверх, угловой ещё и вбок; свои стороны для одного тоста или для всех') }}
+toast({ message: '…', swipeDirections: ['left', 'right'] })
+toast.defaults({ swipeDirections: ['down'] })</code></pre>
           </div>
   </ShowcaseSection>
 </template>

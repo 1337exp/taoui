@@ -205,6 +205,7 @@ export type {
     TaoToastPosition,
     TaoToastPromiseTexts,
     TaoToastRecord,
+    TaoToastSwipeDirection,
     TaoToastOptions,
     TaoToastType,
 } from './toast';

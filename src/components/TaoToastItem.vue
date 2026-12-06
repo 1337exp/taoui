@@ -5,7 +5,20 @@ import TaoIcon from './TaoIcon.vue';
 import { listenFocusLoss } from '../focusLoss';
 import { useTaoLocale } from '../locale';
 import { useReducedMotion } from '../primitives/useReducedMotion';
-import { shouldDismissSwipe, swipeIntent, swipeOpacity, swipeVelocity, type SwipeSample } from '../toastSwipe';
+import {
+    shouldDismissSwipe,
+    swipeAllows,
+    swipeAxes,
+    swipeAxis,
+    swipeDirectionsFor,
+    swipeOffset,
+    swipeOpacity,
+    swipeSpan,
+    swipeStartsAtEdge,
+    swipeVelocity,
+    type SwipeAxis,
+    type SwipeSample,
+} from '../toastSwipe';
 import { removeToast, toastDefaults } from '../toast/store';
 import type { TaoToastRecord } from '../toast/types';
 import { surfaceClass } from '../surface';
@@ -189,22 +202,31 @@ onBeforeUnmount(() => {
     clearTimer();
 });
 
-// The swipe: a toast is carried sideways by a finger or a mouse and goes when carried far enough or flung (src/toastSwipe.ts), else it
-// comes back. It does not start from a button, a link or a field (they keep their click), a vertical move is left to the page scroll
-// (`touch-action: pan-y`), and the time stands while the toast is in the hand.
-// Смахивание: тост уносят вбок пальцем или мышью, он уходит, если унесён далеко или брошен (src/toastSwipe.ts), иначе возвращается.
-// Оно не начинается от кнопки, ссылки или поля (у них остаётся свой клик), движение вверх-вниз отдано прокрутке страницы
-// (`touch-action: pan-y`), а время стоит, пока тост в руке.
+// The swipe: a toast is carried by a finger or a mouse towards its nearest edge (up at the top, down at the bottom, in a corner also
+// sideways) and goes when carried far enough or flung (src/toastSwipe.ts), else it comes back. A move the other way is held back, and
+// a move along an axis it does not go on is left to the page. It does not start from a button, a link or a field (they keep their
+// click), nor from the strip at the edge of the screen (the «back» gesture of the phone is there), and the time stands while the toast
+// is in the hand.
+// Смахивание: тост уносят пальцем или мышью к ближайшему краю (верхний вверх, нижний вниз, угловой ещё и вбок), он уходит, если унесён
+// далеко или брошен (src/toastSwipe.ts), иначе возвращается. Ход в другую сторону придерживается, а ход по оси, по которой тост не
+// уходит, отдан странице. Оно не начинается от кнопки, ссылки или поля (у них остаётся свой клик) и от полосы у края экрана (там
+// жест «назад» телефона), а время стоит, пока тост в руке.
 const SWIPE_NOT_FROM = 'button, a, input, select, textarea, label, [role="button"], [contenteditable]';
 const reducedMotion = useReducedMotion();
-const swipeable = computed(() => props.toast.swipeToClose !== false);
+const directions = computed(() => props.toast.swipeDirections ?? swipeDirectionsFor(props.toast.position));
+const swipeable = computed(() => props.toast.swipeToClose !== false && directions.value.length > 0);
+const swipeAxesOf = computed(() => swipeAxes(directions.value));
 
 interface Swipe {
     pointerId: number;
     startX: number;
     startY: number;
+    startT: number;
     active: boolean;
-    dx: number;
+    /** the axis it was taken along, once it is a swipe / ось, по которой взят, когда это смахивание */
+    axis: SwipeAxis;
+    /** signed px along the axis / px со знаком вдоль оси */
+    d: number;
     samples: SwipeSample[];
 }
 let swipe: Swipe | null = null;
@@ -221,14 +243,20 @@ function capture(pointerId: number, on: boolean) {
     }
 }
 
-function placeToast(dx: number | null, animate: boolean) {
+// `d` is the move along `axis` (null: back to rest); `opacity` is how it fades there
+// `d` — ход вдоль `axis` (null: назад на место); `opacity` — насколько он там прозрачен
+function placeToast(axis: SwipeAxis, d: number | null, animate: boolean, opacity = 1) {
     const el = rootEl.value;
     if (!el) {
         return;
     }
     el.style.transition = animate && !reducedMotion.value ? 'transform var(--tao-duration-base) var(--tao-ease-base), opacity var(--tao-duration-base) var(--tao-ease-base)' : 'none';
-    el.style.transform = dx === null ? '' : `translateX(${dx}px)`;
-    el.style.opacity = dx === null ? '' : String(swipeOpacity(dx, el.offsetWidth));
+    el.style.transform = d === null ? '' : axis === 'x' ? `translateX(${d}px)` : `translateY(${d}px)`;
+    el.style.opacity = d === null ? '' : String(opacity);
+}
+
+function spanOf(axis: SwipeAxis) {
+    return swipeSpan(axis, rootEl.value?.offsetWidth ?? 0, rootEl.value?.offsetHeight ?? 0);
 }
 
 function onSwipeDown(event: PointerEvent) {
@@ -238,7 +266,12 @@ function onSwipeDown(event: PointerEvent) {
     if ((event.target as Element | null)?.closest(SWIPE_NOT_FROM)) {
         return;
     }
-    swipe = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, active: false, dx: 0, samples: [{ t: event.timeStamp, x: event.clientX }] };
+    // the edge strip belongs to the phone's «back» gesture; only a toast that may go sideways has anything to lose there
+    // полоса у края принадлежит жесту «назад»; терять там есть что только тосту, который уходит вбок
+    if (event.pointerType === 'touch' && swipeAxesOf.value.x && swipeStartsAtEdge(event.clientX, window.innerWidth)) {
+        return;
+    }
+    swipe = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, startT: event.timeStamp, active: false, axis: 'x', d: 0, samples: [] };
 }
 
 function onSwipeMove(event: PointerEvent) {
@@ -246,28 +279,35 @@ function onSwipeMove(event: PointerEvent) {
         return;
     }
     const dx = event.clientX - swipe.startX;
+    const dy = event.clientY - swipe.startY;
     if (!swipe.active) {
-        const intent = swipeIntent(dx, event.clientY - swipe.startY);
-        if (intent === 'scroll') {
+        const axis = swipeAxis(dx, dy, directions.value);
+        if (axis === 'none') {
             swipe = null;
             return;
         }
-        if (intent === 'pending') {
+        if (axis === 'pending') {
             return;
         }
         // the touch became a swipe: from here the toast is held (also when the pointer leaves it) and the time stands
         // касание стало смахиванием: с этой минуты тост держим (и когда указатель с него уходит), а время стоит
         swipe.active = true;
+        swipe.axis = axis;
+        swipe.samples = [{ t: swipe.startT, x: axis === 'x' ? swipe.startX : swipe.startY }];
         swiping.value = true;
         pause();
         capture(event.pointerId, true);
     }
-    swipe.dx = dx;
-    swipe.samples.push({ t: event.timeStamp, x: event.clientX });
+    const axis = swipe.axis;
+    const d = axis === 'x' ? dx : dy;
+    swipe.d = d;
+    swipe.samples.push({ t: event.timeStamp, x: axis === 'x' ? event.clientX : event.clientY });
     if (swipe.samples.length > 8) {
         swipe.samples.shift();
     }
-    placeToast(dx, false);
+    // a way the toast does not go on is held back and does not fade / туда, куда тост не уходит, он придержан и не бледнеет
+    const allowed = swipeAllows(directions.value, axis, Math.sign(d));
+    placeToast(axis, swipeOffset(d, directions.value, axis), false, allowed ? swipeOpacity(d, spanOf(axis)) : 1);
 }
 
 function onSwipeEnd(event: PointerEvent) {
@@ -295,11 +335,14 @@ function endSwipe(released: boolean, now?: number) {
         return;
     }
     const el = rootEl.value;
-    const width = el?.offsetWidth ?? 0;
-    if (el && released && shouldDismissSwipe(current.dx, width, swipeVelocity(current.samples, undefined, now))) {
+    const axis = current.axis;
+    if (el && released && swipeAllows(directions.value, axis, Math.sign(current.d)) && shouldDismissSwipe(current.d, spanOf(axis), swipeVelocity(current.samples, undefined, now))) {
         // out the way it went, then the row folds (the viewport's leave) / уходит туда, куда шёл, потом ряд сворачивается (уход в viewport)
-        const way = current.dx < 0 ? -1 : 1;
-        placeToast(way * (width + 24), true);
+        // never nearer than where the hand has already carried it (a toast is short: up and down 24 px past its own height can be less than
+        // the pull, and it would slide back as it fades)
+        // не ближе, чем рука его уже унесла (тост низкий: вверх-вниз «на 24 px дальше своей высоты» может быть меньше хода, и он поехал бы назад, гаснув)
+        const way = current.d < 0 ? -1 : 1;
+        placeToast(axis, way * Math.max(Math.abs(current.d), (axis === 'x' ? el.offsetWidth : el.offsetHeight) + 24), true, 1);
         // out of sight at the end, and marked: the viewport's leave must not draw it back (a data attribute, which a re-render keeps)
         // в конце вне поля зрения и с меткой: уход во viewport не должен тянуть его обратно (атрибут data, его перерисовка не трогает)
         el.style.opacity = '0';
@@ -320,7 +363,7 @@ function endSwipe(released: boolean, now?: number) {
         return;
     }
     // it comes back, and the time goes on / возвращается, и время идёт дальше
-    placeToast(null, true);
+    placeToast(axis, null, true);
     window.setTimeout(() => {
         if (rootEl.value && !swipe) {
             rootEl.value.style.transition = '';
@@ -343,7 +386,7 @@ onBeforeUnmount(() => {
     <div
         ref="rootEl"
         class="tao-toast"
-        :class="[toneClass(toast.type === 'neutral' ? undefined : toast.type), surfaceClass(toast.surface), { 'tao-toast--paused': paused, 'tao-toast--swipeable': swipeable,'tao-toast--swiping': swiping }]"
+        :class="[toneClass(toast.type === 'neutral' ? undefined : toast.type), surfaceClass(toast.surface), { 'tao-toast--paused': paused, 'tao-toast--swipeable': swipeable, 'tao-toast--swipe-y': swipeable && swipeAxesOf.y && !swipeAxesOf.x, 'tao-toast--swipe-xy': swipeable && swipeAxesOf.x && swipeAxesOf.y, 'tao-toast--swiping': swiping }]"
         :role="toast.type === 'danger' || toast.type === 'warning' ? 'alert' : 'status'"
         :aria-busy="toast.loading || undefined"
         @mouseenter="onEnter"
@@ -434,10 +477,20 @@ onBeforeUnmount(() => {
         border-color var(--tao-duration-slow) var(--tao-ease-base);
 }
 
-/* A swipeable toast leaves the vertical move to the page and takes the sideways one; while it is carried it is not a text to select
-   Смахиваемый тост отдаёт вертикальное движение странице и берёт боковое; пока его несут, это не текст для выделения */
+/* A swipeable toast leaves to the page the move along the axis it does not go on: a sideways one leaves the vertical pan to the page,
+   one that goes up and down leaves the sideways pan, one that goes both ways takes both; while it is carried it is not a text to select
+   Смахиваемый тост отдаёт странице ход по оси, по которой не уходит: боковой оставляет вертикальную прокрутку, вертикальный боковую,
+   уходящий в обе стороны берёт обе; пока его несут, это не текст для выделения */
 .tao-toast--swipeable {
     touch-action: pan-y;
+}
+
+.tao-toast--swipe-y {
+    touch-action: pan-x;
+}
+
+.tao-toast--swipe-xy {
+    touch-action: none;
 }
 
 .tao-toast--swiping {

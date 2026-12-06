@@ -1,14 +1,96 @@
 import { describe, expect, it } from 'vitest';
-import { shouldDismissSwipe, swipeIntent, swipeOpacity, swipeVelocity, TOAST_SWIPE_SLOP } from '../src/toastSwipe';
+import {
+    shouldDismissSwipe,
+    swipeAllows,
+    swipeAxes,
+    swipeAxis,
+    swipeDirectionsFor,
+    swipeOffset,
+    swipeOpacity,
+    swipeSpan,
+    swipeStartsAtEdge,
+    swipeVelocity,
+    TOAST_SWIPE_EDGE,
+    TOAST_SWIPE_MIN_SPAN,
+    TOAST_SWIPE_SLOP,
+} from '../src/toastSwipe';
+import type { TaoToastPosition } from '../src/toast/types';
 
-describe('swipeIntent', () => {
-    it('waits under the slop, then tells a swipe (sideways) from a scroll (up and down)', () => {
-        expect(swipeIntent(TOAST_SWIPE_SLOP - 1, 0)).toBe('pending');
-        expect(swipeIntent(3, -3)).toBe('pending');
-        expect(swipeIntent(12, 3)).toBe('swipe');
-        expect(swipeIntent(-12, 3)).toBe('swipe');
-        expect(swipeIntent(3, 12)).toBe('scroll');
-        expect(swipeIntent(-3, -12)).toBe('scroll');
+describe('swipeDirectionsFor: towards the nearest edge', () => {
+    it.each<[TaoToastPosition, string[]]>([
+        ['topCenter', ['up']],
+        ['bottomCenter', ['down']],
+        ['topRight', ['up', 'right']],
+        ['topLeft', ['up', 'left']],
+        ['bottomRight', ['down', 'right']],
+        ['bottomLeft', ['down', 'left']],
+        ['center', ['up', 'down']],
+    ])('%s goes %j', (position, expected) => {
+        expect(swipeDirectionsFor(position)).toEqual(expected);
+    });
+
+    it('a centred toast never goes sideways: that is where the back gesture of a phone starts', () => {
+        for (const position of ['topCenter', 'bottomCenter', 'center'] as const) {
+            expect(swipeAxes(swipeDirectionsFor(position)).x).toBe(false);
+        }
+    });
+});
+
+describe('swipeAxis', () => {
+    it('waits under the slop, then takes the axis it moved along, if the toast goes on it', () => {
+        const sideways = ['left', 'right'] as const;
+        const vertical = ['up', 'down'] as const;
+        expect(swipeAxis(TOAST_SWIPE_SLOP - 1, 0, sideways)).toBe('pending');
+        expect(swipeAxis(3, -3, vertical)).toBe('pending');
+        expect(swipeAxis(12, 3, sideways)).toBe('x');
+        expect(swipeAxis(-12, 3, sideways)).toBe('x');
+        expect(swipeAxis(3, 12, vertical)).toBe('y');
+        expect(swipeAxis(-3, -12, vertical)).toBe('y');
+        // the other axis is not the toast's: it is left to the page / другая ось не тоста: она отдана странице
+        expect(swipeAxis(3, 12, sideways)).toBe('none');
+        expect(swipeAxis(12, 3, vertical)).toBe('none');
+        // both
+        expect(swipeAxis(12, 3, ['up', 'right'])).toBe('x');
+        expect(swipeAxis(3, -12, ['up', 'right'])).toBe('y');
+    });
+});
+
+describe('swipeAllows / swipeOffset', () => {
+    it('knows the way of a sign on an axis', () => {
+        expect(swipeAllows(['up'], 'y', -1)).toBe(true);
+        expect(swipeAllows(['up'], 'y', 1)).toBe(false);
+        expect(swipeAllows(['right'], 'x', 1)).toBe(true);
+        expect(swipeAllows(['right'], 'x', -1)).toBe(false);
+        expect(swipeAllows(['left', 'right'], 'x', 0)).toBe(false);
+    });
+
+    it('follows the finger the way it may go, and holds it back (a little, and no more) the other way', () => {
+        expect(swipeOffset(-80, ['up'], 'y')).toBe(-80);
+        const held = swipeOffset(80, ['up'], 'y');
+        expect(held).toBeGreaterThan(0);
+        expect(held).toBeLessThan(20);
+        expect(swipeOffset(5000, ['up'], 'y')).toBeLessThan(20);
+        expect(swipeOffset(-80, ['right'], 'x')).toBeLessThan(0);
+        expect(swipeOffset(-80, ['right'], 'x')).toBeGreaterThan(-20);
+    });
+});
+
+describe('swipeSpan', () => {
+    it('is the width sideways, and twice the height (not under the minimum) up and down: a toast is short', () => {
+        expect(swipeSpan('x', 400, 64)).toBe(400);
+        expect(swipeSpan('y', 400, 64)).toBe(128);
+        expect(swipeSpan('y', 400, 40)).toBe(TOAST_SWIPE_MIN_SPAN);
+        expect(swipeSpan('y', 400, 100)).toBe(200);
+        expect(swipeSpan('y', 400, 0)).toBe(TOAST_SWIPE_MIN_SPAN);
+    });
+});
+
+describe('swipeStartsAtEdge', () => {
+    it('is the strip at either edge of the screen', () => {
+        expect(swipeStartsAtEdge(TOAST_SWIPE_EDGE - 1, 390)).toBe(true);
+        expect(swipeStartsAtEdge(390 - TOAST_SWIPE_EDGE + 1, 390)).toBe(true);
+        expect(swipeStartsAtEdge(TOAST_SWIPE_EDGE, 390)).toBe(false);
+        expect(swipeStartsAtEdge(195, 390)).toBe(false);
     });
 });
 

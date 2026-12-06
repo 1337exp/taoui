@@ -118,7 +118,7 @@ describe('the kit in a real browser', () => {
         await close();
     });
 
-    it('a toast is swiped away sideways: it follows the pointer, a short pull brings it back, a long one takes it away', async () => {
+    it('a toast is swiped towards its nearest edge: a top one goes up, it follows the pointer, a short pull brings it back, a long one takes it away', async () => {
         const { page, close } = await open();
         await section(page, 'toast');
         await sectionButton(page, /toast\(\)/).click();
@@ -131,44 +131,58 @@ describe('the kit in a real browser', () => {
         const box = (await toast.boundingBox())!;
         const y = box.y + box.height / 2;
         const x = box.x + box.width / 2;
+        const lift = () => toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42);
+        const span = Math.max(box.height * 2, 120);
 
         // a short pull follows the pointer, and on release it comes back
         await page.mouse.move(x, y);
         await page.mouse.down();
-        await page.mouse.move(x + 30, y, { steps: 4 });
-        await page.mouse.move(x + 60, y, { steps: 4 });
-        expect(await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(40);
+        await page.mouse.move(x, y - 15, { steps: 3 });
+        await page.mouse.move(x, y - 30, { steps: 3 });
+        expect(await lift()).toBeLessThan(-20);
         await page.waitForTimeout(500); // slow: a pull that stands still has no speed
         await page.mouse.up();
         await page.waitForTimeout(500);
-        expect(await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBe(0);
+        expect(await lift()).toBe(0);
 
-        // a long one takes it away
+        // the other way it is held back: it gives a little and no more
         await page.mouse.move(x, y);
         await page.mouse.down();
-        await page.mouse.move(x + box.width * 0.6, y, { steps: 8 });
-        // it must leave the way it went: it never comes back towards the middle on its way out (it once slid back, up and faded)
+        await page.mouse.move(x, y + 90, { steps: 6 });
+        const held = await lift();
+        expect(held).toBeGreaterThan(0);
+        expect(held).toBeLessThan(20);
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+        expect(await lift()).toBe(0);
+
+        // a long one takes it away
+        const pull = span * 0.7;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y - pull, { steps: 8 });
+        // it must leave the way it went: it never comes back towards the middle on its way out (it once slid back, down and faded)
         await page.evaluate(() => {
             const el = document.querySelector('.tao-toast')!;
-            const w = window as unknown as { __least: number };
-            w.__least = Infinity;
+            const w = window as unknown as { __most: number };
+            w.__most = -Infinity;
             const start = performance.now();
             const frame = () => {
                 const r = el.getBoundingClientRect();
-                if (r.width) w.__least = Math.min(w.__least, r.left);
+                if (r.width) w.__most = Math.max(w.__most, r.top);
                 if (performance.now() - start < 900) requestAnimationFrame(frame);
             };
             frame();
         });
         await page.mouse.up();
         await page.waitForTimeout(1000);
-        const least = await page.evaluate(() => (window as unknown as { __least: number }).__least);
-        expect(least).toBeGreaterThan(box.x + box.width * 0.55);
+        const most = await page.evaluate(() => (window as unknown as { __most: number }).__most);
+        expect(most).toBeLessThan(box.y - pull * 0.9);
         await toast.waitFor({ state: 'detached' });
         await close();
     });
 
-    it('a vertical pull does not move a toast: that move belongs to the page', async () => {
+    it('a sideways pull does not move a top toast: that move is the back gesture of a phone and the page\'s', async () => {
         const { page, close } = await open();
         await section(page, 'toast');
         await sectionButton(page, /toast\(\)/).click();
@@ -179,9 +193,42 @@ describe('the kit in a real browser', () => {
         const box = (await toast.boundingBox())!;
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.down();
-        await page.mouse.move(box.x + box.width / 2 + 3, box.y + box.height / 2 + 60, { steps: 4 });
-        expect(await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBe(0);
+        await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 3, { steps: 4 });
+        const matrix = await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
+        expect(matrix.m41).toBe(0);
+        expect(matrix.m42).toBe(0);
         await page.mouse.up();
+        await close();
+    });
+
+    it('a corner toast goes to its edge and up or down: bottomRight goes right, and is held back going up', async () => {
+        const { page, close } = await open();
+        await section(page, 'toast');
+        await sectionButton(page, /toast\(\)/, 5).click();
+        const toast = page.locator('.tao-toast').first();
+        await toast.waitFor();
+        await toast.hover();
+        await page.waitForTimeout(500);
+        const box = (await toast.boundingBox())!;
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        const matrix = () => toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
+        // up is not its way: held back / вверх не его путь: придержан
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 3, y - 90, { steps: 6 });
+        const up = (await matrix()).m42;
+        expect(up).toBeLessThan(0);
+        expect(up).toBeGreaterThan(-20);
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+        // right is: it goes / вправо его путь: уходит
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + box.width * 0.6, y, { steps: 8 });
+        expect((await matrix()).m41).toBeGreaterThan(box.width * 0.5);
+        await page.mouse.up();
+        await toast.waitFor({ state: 'detached' });
         await close();
     });
 

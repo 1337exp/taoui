@@ -18,6 +18,8 @@ export const toastDefaults: TaoToastDefaults = {
     closable: true,
     progress: true,
     swipeToClose: true,
+    // not set: the directions follow the position of each toast / не задано: направления идут от позиции каждого тоста
+    swipeDirections: undefined,
     // no text of its own: the label of the close button comes from the locale in effect where the viewport stands (`toast.defaults({ closeLabel })` sets one)
     // своего текста нет: подпись кнопки закрытия берётся из локали там, где стоит viewport (`toast.defaults({ closeLabel })` задаёт свою)
     closeLabel: undefined,

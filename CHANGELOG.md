@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.5.0
+
+A minor: one optional prop. The default way of a swipe changes, but only against 6.4.x, which is not published yet; nothing in 6.3 or earlier has a swipe.
+
+- **`toast`: a toast is swiped towards its nearest edge; `swipeDirections` sets the ways.** In 6.4 a toast went sideways only. On a phone that is the wrong default: a toast over a narrow screen spans nearly its whole width, a sideways swipe on it begins next to the edge, and there the phone has its «back» gesture (and Safari its page-back swipe). The way the other libraries go (Sonner, Radix) is towards the nearest edge, and so does the toast now: **a top one goes up, a bottom one down, a corner one also sideways towards its side** (`topRight`: up and right), **a centred one (`topCenter`, `bottomCenter`) up or down only**, `center` both up and down. `toast({ swipeDirections: ['left', 'right'] })` takes the old way back for one toast, `toast.defaults({ swipeDirections })` for all of them; `[]` is the same as `swipeToClose: false`. The type is `TaoToastSwipeDirection`. Details: a move the other way is held back (it gives up to about 20 px, as on a rubber) and does not fade; a move along an axis the toast does not go on is left to the page; `touch-action` follows the ways (`pan-y` sideways, `pan-x` up and down, `none` both); a touch that starts in the 24 px strip at the left or the right edge of the screen is left to the «back» gesture (only for a toast that may go sideways); up and down the half-way mark is counted from twice the toast's height, not under 120 px (a toast is short: half of 45 px would be a touch). Found while checking it: a toast that left was drawn **back** a few pixels as it faded when the hand had carried it further than «24 px past its own size»; it now goes no nearer than where the hand took it. The pure part in `src/toastSwipe.ts` (`swipeDirectionsFor`, `swipeAxis`, `swipeAllows`, `swipeOffset`, `swipeSpan`, `swipeStartsAtEdge`; `swipeIntent` is replaced by `swipeAxis`). `tests/toastSwipe.test.ts`, `tests/toast.swipe.test.ts`; in a real Chrome `e2e/showcase.e2e.ts`. Suggested by the owner.
+
 ## 6.4.2
 
 A patch: nothing to migrate.

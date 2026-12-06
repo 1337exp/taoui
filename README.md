@@ -439,7 +439,7 @@ toast.defaults({ position: 'bottomRight' })
 toast.info('Here', { position: 'topLeft' }) // one toast elsewhere
 ```
 
-A toast is **swiped away sideways** with a finger or a mouse (handy on a phone): it follows the finger and goes when carried half of its width or flung hard (quick and a fifth of its width at least), otherwise it comes back, so it can be carried about and let go; the time stands while it is in the hand. It does not start from a button, a link or a field, and the vertical move stays with the page scroll. `swipeToClose: false` keeps a toast, `toast.defaults({ swipeToClose: false })` keeps all of them (the cross stays as it was, so the keyboard has its way).
+A toast is **swiped away towards its nearest edge** with a finger or a mouse (handy on a phone): a top one goes up, a bottom one down, a corner one also sideways towards its side, and a centred one up or down only, because a sideways swipe on a narrow screen starts next to the edge, where the phone's «back» gesture is. It follows the finger and goes when carried half of the way or flung hard (quick and a fifth of the way at least), otherwise it comes back, so it can be carried about and let go; the time stands while it is in the hand. It does not start from a button, a link or a field, nor from the strip at the edge of a touch screen, and a move along an axis it does not go on stays with the page. `swipeDirections: ['left', 'right']` (or `['up']`…) sets the ways for one toast or, in `toast.defaults`, for all. `swipeToClose: false` keeps a toast, `toast.defaults({ swipeToClose: false })` keeps all of them (the cross stays as it was, so the keyboard has its way).
 
 There is no overlay `question` in this kit — that is confirm, not toast. Buttons on a toast, if needed:
 
