@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.7.0
+
+A minor: one new value of an existing prop. Nothing to migrate.
+
+- **`TaoLoader`: `variant="wavy"`, a wavy ring that fills while a wave runs along it** (the loading indicator of Android 16 / Material 3 Expressive). The ring itself does not turn: it is a circle whose radius swings ten times round, and the wave runs along it (the path is turned by one crest per cycle, which looks the same as at the start, so the loop is seamless), bending the arc as it fills and empties. The arc is a dash on the same path, held in place on the screen by moving the dash back as the path turns; the wave and the head and the tail of the arc are three numbers (`@property`) animated on their own. Drawn in a 48 × 48 box and scaled by `size`, in the colour of `tone` / `color`; under reduced motion the wave stands, a quarter of the ring is drawn and it breathes, like the other looks. The path is the pure `wavyRingPath` in `src/wavyRing.ts`. `tests/wavyRing.test.ts`, `tests/loader.test.ts`. Suggested by the owner.
+
 ## 6.6.0
 
 A minor: one new value of an existing prop. Nothing to migrate.

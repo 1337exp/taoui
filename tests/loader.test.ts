@@ -75,12 +75,47 @@ describe('TaoLoader', () => {
         expect(wrapper.text()).toContain('Loading');
     });
 
+    it('wavy: a wavy track and an arc on the same path, hidden from the reader like the others', () => {
+        const wrapper = mount(TaoLoader, { props: { variant: 'wavy', size: 64 } });
+        const svg = wrapper.find('svg.tao-loader__wavy');
+        expect(svg.attributes('aria-hidden')).toBe('true');
+        expect(svg.attributes('viewBox')).toBe('0 0 48 48');
+        const track = wrapper.find('.tao-loader__wavy-track');
+        const arc = wrapper.find('.tao-loader__wavy-arc');
+        expect(track.attributes('d')).toBe(arc.attributes('d'));
+        expect(track.attributes('d')?.length).toBeGreaterThan(100);
+        // a dash is a share of the ring only when the path is 100 long / штрих — доля кольца, только если путь равен 100
+        expect(arc.attributes('pathLength')).toBe('100');
+        expect(wrapper.attributes('style')).toContain('--_s: 64px');
+        expect(wrapper.text()).toContain('Loading');
+    });
+
+    it('wavy: the ring does not turn, the wave runs: the path turns by a crest per cycle, the arc is held by its dash offset', () => {
+        // the ring itself is never spun / само кольцо не крутится
+        const wavy = (source as string).slice((source as string).indexOf('.tao-loader__wavy {'), (source as string).indexOf('/* ---------- pulse'));
+        expect(wavy).not.toContain('tao-loader-spin');
+        expect(wavy).toMatch(/transform: rotate\(calc\(var\(--tao-loader-wave\) \* var\(--_crest-deg\)\)\)/);
+        // the dash goes back along the path by as much as the path turned: one crest is a tenth of the ring / штрих идёт назад по пути на столько, на сколько путь повернулся
+        expect(wavy).toMatch(/stroke-dashoffset: calc\(var\(--tao-loader-wave\) \* var\(--_crest-len\) - var\(--tao-loader-tail\)\)/);
+        for (const name of ['wave', 'head', 'tail']) {
+            expect(source).toContain(`@property --tao-loader-${name}`);
+            expect(source).toContain(`@keyframes tao-loader-wavy-${name === 'wave' ? 'run' : name}`);
+        }
+        const wrapper = mount(TaoLoader, { props: { variant: 'wavy' } });
+        // a crest in degrees and as a share of the ring: the two must be of the same crest / гребень в градусах и долей кольца: оба про один гребень
+        expect(wrapper.find('svg').attributes('style')).toContain('--_crest-deg: 36deg');
+        expect(wrapper.find('svg').attributes('style')).toContain('--_crest-len: 10');
+    });
+
     it('reduced motion: nothing travels or turns, every look breathes instead', () => {
         const reduce = (source as string).slice((source as string).indexOf('@media (prefers-reduced-motion: reduce)'));
         expect(reduce).toMatch(/\.tao-loader__ring \{\s*animation: tao-loader-breathe/);
         expect(reduce).toMatch(/\.tao-loader__ellipsis div \{\s*animation: tao-loader-breathe[^}]*transform: none/);
         expect(reduce).toMatch(/\.tao-loader__pulse::after \{\s*display: none/);
         expect(reduce).toMatch(/\.tao-loader__swap i \{\s*animation: tao-loader-breathe/);
+        expect(reduce).toMatch(/\.tao-loader__wavy \{\s*animation: none/);
+        expect(reduce).not.toContain('tao-loader-spin');
+        expect(reduce).toMatch(/\.tao-loader__wavy-arc \{[^}]*animation: tao-loader-breathe/);
         expect(source).toContain('@keyframes tao-loader-breathe');
     });
 

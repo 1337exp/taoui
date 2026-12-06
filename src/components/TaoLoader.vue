@@ -2,12 +2,13 @@
 import { computed } from 'vue';
 import { useLocaleText } from '../locale';
 import { toneClass, type TaoToneName } from '../tone';
+import { WAVY_RING_BOX, WAVY_RING_WAVES, wavyRingPath } from '../wavyRing';
 
 defineOptions({ name: 'TaoLoader' });
 
 interface Props {
-    /** The look of the wait: `dots` (the four jumping dots), `ring` (a turning arc), `pulse` (a ripple), `diamonds` (four diamonds on two axes: a hollow one crosses to a filled one and takes it in, and a new filled one grows where it stood). / Вид ожидания. */
-    variant?: 'dots' | 'ring' | 'pulse' | 'diamonds';
+    /** The look of the wait: `dots` (the four jumping dots), `ring` (a turning arc), `wavy` (a wavy ring that fills while a wave runs along it, like the one of Android), `pulse` (a ripple), `diamonds` (four diamonds on two axes: a hollow one crosses to a filled one and takes it in, and a new filled one grows where it stood). / Вид ожидания. */
+    variant?: 'dots' | 'ring' | 'wavy' | 'pulse' | 'diamonds';
     /**
      * The size: a number is px, `'40px'` works, or `small` / `medium` / `large` (24 / 40 / 64 px).
      * Without it: 80 for `dots` (as it always was), 40 for the others.
@@ -52,6 +53,15 @@ const pixels = computed(() => {
     return NAMED[size] ?? (parseInt(size, 10) || fallback);
 });
 
+/** One path for every size: it is drawn in a box and the box is scaled. / Один путь для любого размера: он рисуется в поле, а поле масштабируется. */
+const wavyPath = wavyRingPath();
+const wavyBox = `0 0 ${WAVY_RING_BOX} ${WAVY_RING_BOX}`;
+/** One crest, as a turn in degrees and as a share of the ring (of 100): the wave runs by this much per cycle. / Один гребень: поворотом в градусах и долей кольца (из 100). */
+const wavyStyle = {
+    '--_crest-deg': `${360 / WAVY_RING_WAVES}deg`,
+    '--_crest-len': 100 / WAVY_RING_WAVES,
+};
+
 const rootStyle = computed(() => ({
     '--_s': `${pixels.value}px`,
     ...(props.color ? { '--_color': props.color } : {}),
@@ -70,6 +80,10 @@ const rootStyle = computed(() => ({
             <div /><div /><div /><div />
         </div>
         <span v-else-if="variant === 'ring'" class="tao-loader__ring" aria-hidden="true" />
+        <svg v-else-if="variant === 'wavy'" class="tao-loader__wavy" :viewBox="wavyBox" :style="wavyStyle" fill="none" aria-hidden="true">
+            <path class="tao-loader__wavy-track" :d="wavyPath" />
+            <path class="tao-loader__wavy-arc" :d="wavyPath" pathLength="100" />
+        </svg>
         <span v-else-if="variant === 'diamonds'" class="tao-loader__swap" aria-hidden="true">
             <span class="tao-loader__axis">
                 <i class="tao-loader__swap-left" /><i class="tao-loader__swap-right" /><i class="tao-loader__swap-hollow" />
@@ -167,6 +181,85 @@ const rootStyle = computed(() => ({
 
 @keyframes tao-loader-spin {
     to { transform: rotate(360deg); }
+}
+
+/*
+ * ---------- wavy: the ring stands, the wave runs along it and the ring fills and empties ----------
+ * The ring does not turn: a wave runs round it. The path has `waves` equal crests, so turning it by one crest looks as it did before;
+ * that turn, repeated, is a wave running along the ring. The arc is a dash on the same path, held where it is on the screen: the dash
+ * moves back along the path by as much as the path turns (`--tao-loader-wave` counts the crests passed). Three numbers move, each by
+ * its own animation: the wave, and the head and the tail of the arc (the ring fills, then the tail follows and empties it).
+ * ---------- wavy: кольцо стоит, по нему бежит волна, а само оно заполняется и пустеет ----------
+ * Кольцо не вращается: по нему бежит волна. У пути `waves` равных гребней, и поворот на один гребень выглядит как до него; этот
+ * поворот, повторяемый, и есть волна, бегущая по кольцу. Дуга — штрих на том же пути, удержанный на месте на экране: штрих
+ * сдвигается назад по пути на столько, на сколько путь поворачивается (`--tao-loader-wave` считает пройденные гребни). Двигаются три
+ * числа, каждое своей анимацией: волна, голова и хвост дуги (кольцо заполняется, потом хвост идёт следом и опустошает его).
+ */
+@property --tao-loader-wave {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --tao-loader-head {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@property --tao-loader-tail {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+.tao-loader__wavy {
+    display: block;
+    width: var(--_s);
+    height: var(--_s);
+    overflow: visible;
+    animation:
+        tao-loader-wavy-run 1.3s linear infinite,
+        tao-loader-wavy-head 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite,
+        tao-loader-wavy-tail 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.tao-loader__wavy path {
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform-origin: 24px 24px;
+    transform: rotate(calc(var(--tao-loader-wave) * var(--_crest-deg)));
+}
+
+.tao-loader__wavy-track {
+    stroke: color-mix(in srgb, var(--_c) 18%, transparent);
+}
+
+/* a dash of the length head − tail (not under 0.01: a round cap draws a dot), starting at `tail` on the screen; dash and gap make 100, the length of the ring, so a dash that crosses the start of the path comes out on the other side / штрих длиной head − tail (не меньше 0.01: круглый кончик рисует точку), начинающийся на экране в `tail`; штрих и промежуток дают 100, длину кольца, поэтому штрих через начало пути выходит с другой стороны */
+.tao-loader__wavy-arc {
+    --_len: max(0.01, calc(var(--tao-loader-head) - var(--tao-loader-tail)));
+    stroke: var(--_c);
+    stroke-dasharray: var(--_len) calc(100 - var(--_len));
+    stroke-dashoffset: calc(var(--tao-loader-wave) * var(--_crest-len) - var(--tao-loader-tail));
+}
+
+/* one crest passed per cycle: the picture is the same at the end as at the start / за цикл проходит один гребень: в конце картинка та же, что в начале */
+@keyframes tao-loader-wavy-run {
+    to { --tao-loader-wave: 1; }
+}
+
+/* the head fills the ring in a little more than half of the cycle; the tail starts before it arrives and empties the ring behind it / голова заполняет кольцо чуть больше чем за полцикла; хвост трогается до её прихода и опустошает кольцо следом */
+@keyframes tao-loader-wavy-head {
+    0% { --tao-loader-head: 0; }
+    55%,
+    100% { --tao-loader-head: 100; }
+}
+
+@keyframes tao-loader-wavy-tail {
+    0%,
+    45% { --tao-loader-tail: 0; }
+    100% { --tao-loader-tail: 100; }
 }
 
 /* ---------- pulse: a ripple from a core ---------- */
@@ -327,6 +420,16 @@ const rootStyle = computed(() => ({
     }
 
     .tao-loader__ring {
+        animation: tao-loader-breathe 1.6s ease-in-out infinite;
+    }
+
+    /* the wave stands and a quarter of the ring is drawn, and it breathes / волна стоит, нарисована четверть кольца, и она дышит */
+    .tao-loader__wavy {
+        animation: none;
+        --tao-loader-head: 25;
+    }
+
+    .tao-loader__wavy-arc {
         animation: tao-loader-breathe 1.6s ease-in-out infinite;
     }
 
