@@ -170,6 +170,8 @@ export interface TaoLocale {
         removedText: string;
         /** A tag that is already there was typed again. / Набрали метку, которая уже есть. */
         repeatedText: string;
+        /** With `items`: the tag of an id whose item is gone. / С `items`: метка id, чьей записи больше нет. */
+        missingText: string;
         /** `{count}` — the limit (`max`). A string or plural forms. / предел (`max`). Строка или формы числа. */
         limitText: TaoText;
     };

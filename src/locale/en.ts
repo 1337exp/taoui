@@ -119,6 +119,7 @@ export const localeEn: TaoLocale = {
         addedText: 'Added tag “{text}”',
         removedText: 'Removed tag “{text}”',
         repeatedText: 'Tag “{text}” is already there',
+        missingText: 'Not found',
         limitText: { one: 'No more than {count} tag', other: 'No more than {count} tags' },
     },
     colorPicker: {

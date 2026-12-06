@@ -2,7 +2,9 @@
 
 ## 6.14.0
 
-A minor: one new prop and one new node field. Nothing to migrate.
+A minor: new props of TaoTree and TaoTagInput, a new node field, a new locale string. Nothing to migrate; a locale of your own gets `tagInput.missingText`.
+
+- **`TaoTagInput` `items`: references instead of words.** A tag of words is right for keywords, but a place lists its peoples and a character its places: entries with ids, which a rename must not break. With `items` (`TaoSelectItem[]`, as TaoCombobox) the model holds the ids as strings and a tag shows the label. A press on the input lists the items not taken, typing filters them, ↓ ↑ and Enter pick; only an item becomes a tag, so a comma is part of a name and a paste is plain text. An id with no item (the entry was deleted) stays as a quiet dashed «Not found» tag, removed by its cross like any: nothing is guessed, the author decides. **`allowCreate`**: a text that names no item gets the row «Add …» (the TaoCombobox string); it and Enter send `create(text)`, the app makes the entry and puts its id into the model; leaving the field never creates. Without `items` the field is as before. Asked by the Storyteller app («who lives here»). `tests/tagInput.items.test.ts`.
 
 - **`TaoTreeNode` `description`: a second line under the label.** `hint` sits after the name on the same line, which suits a short note («library root»), but a tree of things with a kind (a kingdom, a city, a forest) or with a path reads as one grey run when both share a line. `description` goes under the name in the small quiet type of `TaoListItem`'s description, the row grows to two lines, the chevron and the icon stay in the middle. It is part of the row's accessible name (a hidden comma, as with `hint`), takes the disabled colour and the quiet colour of a filled row. Without it a row is as before. Asked by the Storyteller app (the kind of a place under its name). `tests/tree.description.test.ts`.
 

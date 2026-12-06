@@ -9,6 +9,7 @@ import { densityClass } from '../density';
 import { sizeClass, type TaoSize } from '../size';
 import { formatText, useTaoLocale } from '../locale';
 import { addTags, matchSuggestions, splitTags, TAG_SEPARATORS, tagKey } from '../tagInput';
+import type { TaoSelectItem } from '../select';
 
 defineOptions({ name: 'TaoTagInput', inheritAttrs: false });
 
@@ -28,14 +29,34 @@ const props = withDefaults(
         size?: TaoSize;
         /** Tags to offer under the field, as TaoCombobox does. / Подсказки под полем, как у TaoCombobox. */
         suggestions?: string[];
+        /**
+         * References instead of words: the model holds the ids of these items (as strings), a tag shows the label. Only
+         * an item can become a tag; an id with no item stays as a quiet «Not found» tag that can be removed.
+         * `suggestions` is not used then.
+         * Ссылки вместо слов: в модели лежат id этих записей (строками), метка показывает подпись. Меткой становится
+         * только запись; id без записи остаётся тихой меткой «Не найдено», её можно убрать. `suggestions` тогда не нужен.
+         */
+        items?: TaoSelectItem[];
+        /**
+         * With `items`: a text that names no item can be added as a new one. Enter or the «Add …» row sends `create`
+         * with the text; the app makes the item and puts its id into the model. Leaving the field never creates.
+         * С `items`: текст, которому нет записи, можно добавить новой. Enter или строка «Добавить …» шлёт `create` с
+         * текстом; приложение заводит запись и кладёт её id в модель. Уход из поля ничего не создаёт.
+         */
+        allowCreate?: boolean;
         id?: string;
         name?: string;
         required?: boolean;
         autofocus?: boolean;
         invalid?: boolean;
     }>(),
-    { placeholder: '', disabled: false, readOnly: false, suggestions: () => [], invalid: false },
+    { placeholder: '', disabled: false, readOnly: false, suggestions: () => [], items: undefined, allowCreate: false, invalid: false },
 );
+
+const emit = defineEmits<{
+    /** With `items` and `allowCreate`: make an item of this text and add its id. / Завести запись из этого текста и добавить её id. */
+    create: [text: string];
+}>();
 
 const model = defineModel<string[]>({ default: () => [] });
 const locale = useTaoLocale();
@@ -55,8 +76,31 @@ const open = ref(false);
 const activeIndex = ref(-1);
 
 const editable = computed(() => !props.disabled && !props.readOnly);
-const hasSuggestions = computed(() => props.suggestions.length > 0);
-const matches = computed(() => matchSuggestions(props.suggestions, model.value, text.value));
+/** The model holds ids of `items`. / В модели id записей `items`. */
+const byIds = computed(() => props.items !== undefined);
+const itemById = computed(() => new Map((props.items ?? []).map((item) => [String(item.id), item])));
+const hasSuggestions = computed(() => byIds.value || props.suggestions.length > 0);
+
+/** A tag missing from `items`: the entry it pointed at is gone. / Метка, которой нет в `items`: запись пропала. */
+const isMissing = (tag: string) => byIds.value && !itemById.value.has(tag);
+/** What a tag shows and is heard as. / Что метка показывает и как её слышно. */
+const tagText = (tag: string) => (byIds.value ? (itemById.value.get(tag)?.label ?? t.value.missingText) : tag);
+
+type Row = { kind: 'option'; value: string; label: string } | { kind: 'create'; text: string };
+const matches = computed((): Row[] => {
+    if (!byIds.value) {
+        return matchSuggestions(props.suggestions, model.value, text.value).map((item) => ({ kind: 'option', value: item, label: item }));
+    }
+    const taken = new Set(model.value);
+    const needle = tagKey(text.value);
+    const rows: Row[] = (props.items ?? [])
+        .filter((item) => !item.disabled && !taken.has(String(item.id)) && (!needle || tagKey(item.label).includes(needle)))
+        .map((item) => ({ kind: 'option', value: String(item.id), label: item.label }));
+    if (props.allowCreate && needle && !(props.items ?? []).some((item) => tagKey(item.label) === needle)) {
+        rows.push({ kind: 'create', text: text.value.trim() });
+    }
+    return rows;
+});
 
 const { style: listStyle, update: updatePosition, panelSize, panelDensity } = usePopup({
     open,
@@ -118,10 +162,7 @@ function commit(candidates: string[]): string[] {
         say(formatText(t.value.limitText, { count: props.max }));
     } else if (result.repeated.length && !result.added.length) {
         const index = model.value.findIndex((tag) => tagKey(tag) === tagKey(result.repeated[0]!));
-        repeatedIndex.value = index;
-        clearTimeout(repeatTimer);
-        repeatTimer = setTimeout(() => (repeatedIndex.value = -1), 700);
-        say(formatText(t.value.repeatedText, { text: result.repeated[0]! }));
+        flashRepeated(index, result.repeated[0]!);
     }
     return result.rest;
 }
@@ -131,32 +172,78 @@ function commitText() {
     setText(parts.length ? commit(parts).join(', ') : '');
 }
 
+function flashRepeated(index: number, label: string) {
+    repeatedIndex.value = index;
+    clearTimeout(repeatTimer);
+    repeatTimer = setTimeout(() => (repeatedIndex.value = -1), 700);
+    say(formatText(t.value.repeatedText, { text: label }));
+}
+
+/** With `items`: adds one id. / С `items`: добавляет один id. */
+function addId(id: string) {
+    const index = model.value.indexOf(id);
+    const label = tagText(id);
+    if (index >= 0) {
+        flashRepeated(index, label);
+    } else if (props.max !== undefined && model.value.length >= props.max) {
+        say(formatText(t.value.limitText, { count: props.max }));
+    } else {
+        model.value = [...model.value, id];
+        say(formatText(t.value.addedText, { text: label }));
+    }
+}
+
+/** With `items`: the typed text names an item (case ignored). / Набранный текст называет запись. */
+function itemOfText(): TaoSelectItem | undefined {
+    const key = tagKey(text.value);
+    return key ? (props.items ?? []).find((item) => !item.disabled && tagKey(item.label) === key) : undefined;
+}
+
 function removeAt(index: number) {
     const tag = model.value[index];
     if (tag === undefined || !editable.value) return;
     model.value = model.value.filter((_, i) => i !== index);
     selected.value = -1;
-    say(formatText(t.value.removedText, { text: tag }));
+    say(formatText(t.value.removedText, { text: tagText(tag) }));
     inputRef.value?.focus();
 }
 
 function select(index: number) {
     selected.value = index;
     const tag = model.value[index];
-    if (tag !== undefined) say(formatText(t.value.selectedText, { text: tag }));
+    if (tag !== undefined) say(formatText(t.value.selectedText, { text: tagText(tag) }));
 }
 
-function pick(item: string) {
-    commit([item]);
+function pick(row: Row) {
+    if (row.kind === 'create') emit('create', row.text);
+    else if (byIds.value) addId(row.value);
+    else commit([row.value]);
     setText('');
     closeList();
+}
+
+/** Enter with no row chosen. / Enter без выбранной строки. */
+function enterText() {
+    if (!byIds.value) {
+        commitText();
+        return;
+    }
+    const item = itemOfText();
+    if (item) {
+        addId(String(item.id));
+        setText('');
+    } else if (props.allowCreate) {
+        emit('create', text.value.trim());
+        setText('');
+    }
 }
 
 function onInput(event: Event) {
     if (!editable.value) return;
     const value = (event.target as HTMLInputElement).value;
     selected.value = -1;
-    if (TAG_SEPARATORS.test(value)) {
+    // with items a comma is part of a name, not a separator / с items запятая часть имени, а не разделитель
+    if (!byIds.value && TAG_SEPARATORS.test(value)) {
         const parts = value.split(TAG_SEPARATORS);
         const tail = (parts.pop() ?? '').trimStart();
         const rest = commit(parts);
@@ -170,7 +257,7 @@ function onInput(event: Event) {
 }
 
 function onPaste(event: ClipboardEvent) {
-    if (!editable.value) return;
+    if (!editable.value || byIds.value) return;
     const pasted = event.clipboardData?.getData('text') ?? '';
     if (!TAG_SEPARATORS.test(pasted)) return;
     event.preventDefault();
@@ -196,11 +283,12 @@ function onKeydown(event: KeyboardEvent) {
             } else if (text.value.trim()) {
                 // an empty Enter is left to the form / пустой Enter остаётся форме
                 event.preventDefault();
-                commitText();
+                enterText();
                 closeList();
             }
             return;
         case ',':
+            if (byIds.value) return;
             event.preventDefault();
             commitText();
             closeList();
@@ -264,7 +352,21 @@ function onKeydown(event: KeyboardEvent) {
 function onBlur() {
     selected.value = -1;
     closeList();
-    if (editable.value && text.value.trim()) commitText();
+    if (!editable.value || !text.value.trim()) return;
+    if (!byIds.value) {
+        commitText();
+        return;
+    }
+    // a name of an item is added, anything else goes: leaving never creates an entry
+    // имя записи добавляется, остальное уходит: уход из поля ничего не создаёт
+    const item = itemOfText();
+    if (item) addId(String(item.id));
+    setText('');
+}
+
+/** With `items` a press on the input shows the list: there is a closed set to choose from. / С `items` нажатие показывает список. */
+function onInputClick() {
+    if (byIds.value && !open.value) void openList();
 }
 
 function onFieldMouseDown(event: MouseEvent) {
@@ -272,6 +374,7 @@ function onFieldMouseDown(event: MouseEvent) {
     // the focus stays in the input: a press on a tag or its cross does not take it / фокус остаётся в поле
     event.preventDefault();
     inputRef.value?.focus();
+    if (event.target === fieldRef.value) onInputClick();
 }
 
 function onTagClick(index: number) {
@@ -310,12 +413,13 @@ const activeId = computed(() => (open.value && activeIndex.value >= 0 ? `${listI
                         :class="{
                             'tao-tag-input__tag--selected': index === selected,
                             'tao-tag-input__tag--repeated': index === repeatedIndex,
+                            'tao-tag-input__tag--missing': isMissing(tag),
                         }"
                         :closable="!disabled && !readOnly"
-                        :close-label="formatText(t.removeLabel, { text: tag })"
+                        :close-label="formatText(t.removeLabel, { text: tagText(tag) })"
                         @click="onTagClick(index)"
                         @close="removeAt(index)"
-                    >{{ tag }}</TaoTag>
+                    >{{ tagText(tag) }}</TaoTag>
                 </li>
             </ul>
             <input
@@ -341,6 +445,7 @@ const activeId = computed(() => (open.value && activeIndex.value >= 0 ? `${listI
                 @paste="onPaste"
                 @keydown="onKeydown"
                 @blur="onBlur"
+                @click="onInputClick"
             />
         </div>
         <TaoFormValue :name="name" :value="model.length ? model.join(',') : null" :required="required" :disabled="disabled" @focus="inputRef?.focus()" />
@@ -356,17 +461,20 @@ const activeId = computed(() => (open.value && activeIndex.value >= 0 ? `${listI
             >
                 <ul :id="listId" class="tao-tag-input__options" role="listbox">
                     <li
-                        v-for="(item, index) in matches"
+                        v-for="(row, index) in matches"
                         :id="`${listId}-${index}`"
-                        :key="item"
+                        :key="row.kind === 'create' ? '\u0000create' : row.value"
                         class="tao-tag-input__option"
-                        :class="{ 'tao-tag-input__option--active': index === activeIndex }"
+                        :class="{
+                            'tao-tag-input__option--active': index === activeIndex,
+                            'tao-tag-input__option--create': row.kind === 'create',
+                        }"
                         role="option"
                         :aria-selected="index === activeIndex"
                         @mousedown.prevent
-                        @click="pick(item)"
+                        @click="pick(row)"
                         @mouseenter="activeIndex = index"
-                    >{{ item }}</li>
+                    >{{ row.kind === 'create' ? formatText(locale.combobox.createText, { text: row.text }) : row.label }}</li>
                 </ul>
             </div>
         </Teleport>
@@ -405,6 +513,11 @@ const activeId = computed(() => (open.value && activeIndex.value >= 0 ? `${listI
 .tao-tag-input__option--active,
 .tao-tag-input__option:hover {
     background: var(--tao-color-hover);
+}
+
+/* the row that makes a new entry is told apart from the entries / строка, что заводит новую запись, отличается от записей */
+.tao-tag-input__option--create {
+    color: var(--tao-color-text-muted);
 }
 </style>
 
@@ -447,6 +560,15 @@ const activeId = computed(() => (open.value && activeIndex.value >= 0 ? `${listI
 .tao-tag-input__tag--selected {
     outline: 2px solid var(--tao-color-accent);
     outline-offset: 1px;
+}
+
+/* an id whose entry is gone: quiet, not a warning, so the author sees it and decides
+   id, чья запись пропала: тихо, не тревога, автор видит и решает сам */
+.tao-tag-input__item .tao-tag-input__tag--missing {
+    color: var(--tao-color-text-muted);
+    background: transparent;
+    border-style: dashed;
+    font-style: italic;
 }
 
 .tao-tag-input__tag--repeated {

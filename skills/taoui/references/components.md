@@ -531,13 +531,15 @@ Showcase section: `#tag-input`
 | `placeholder` | `string` | '' | The text of the empty field; shown while there are no tags |
 | `max` | `number` | — | The most tags. What does not fit (a paste, typing with commas) stays in the input; a screen reader hears the limit |
 | `suggestions` | `string[]` | [] | Suggestions under the field, as in TaoCombobox: typing filters them (case ignored), the ones already there are not shown; ↓ ↑ walk them, Enter or a press adds one. A typed text that matches a suggestion takes its spelling |
+| `items` | `TaoSelectItem[]` | — | References instead of words: the model holds the ids of these items (as strings), a tag shows the label. A press on the input lists the items not taken, typing filters them; only an item becomes a tag (a comma is part of a name, Enter adds the item the text names). An id with no item stays as a quiet dashed tag «Not found» (locale tagInput.missingText) that can be removed. suggestions is not used then |
+| `allowCreate` | `boolean` | false | With items: a text that names no item gets the row «Add …»; it and Enter send create(text). The app makes the item and puts its id into the model. Leaving the field never creates |
 | `size` | `'small' \| 'medium' \| 'large'` | inherited | Size, as TaoInput: one row of tags is as tall as a TaoInput of the same size |
 | `disabled` | `boolean` | false | Disabled: no typing, no crosses |
 | `readOnly` | `boolean` | false | The tags are seen and sent with the form, not changed: no crosses, typing, the keys and a paste do nothing; the focus stays |
 | `invalid` | `boolean` | false | A red frame. The message goes to error of TaoFormField |
 | `id / name / required / autofocus` | `string / string / boolean / boolean` | — / — / false / false | The field contract (FieldProps). name sends the tags through a hidden input, joined by commas; required holds the form back while there are none |
 
-**Slots, events, notes.** aria-label, autocomplete and listeners reach the input, class and style the wrapper. A tag is added by Enter, a comma, a paste (parted by commas and line breaks) and leaving the field; the spaces at the ends are trimmed, the empty ones and the repeats (case ignored) are left out. Keys: Backspace in an empty input selects the last tag, the next one removes it; ← → walk the tags, Delete removes the selected one, Esc lets it go. The crosses are not tab stops. The screen reader texts are the locale section tagInput (removeLabel, selectedText, addedText, removedText, repeatedText, limitText, listLabel).
+**Slots, events, notes.** aria-label, autocomplete and listeners reach the input, class and style the wrapper. A tag is added by Enter, a comma, a paste (parted by commas and line breaks) and leaving the field; the spaces at the ends are trimmed, the empty ones and the repeats (case ignored) are left out. Keys: Backspace in an empty input selects the last tag, the next one removes it; ← → walk the tags, Delete removes the selected one, Esc lets it go. The crosses are not tab stops. The screen reader texts are the locale section tagInput (removeLabel, selectedText, addedText, removedText, repeatedText, limitText, listLabel, missingText). Events: create(text) — with items and allowCreate.
 
 ## TypeaheadPlayground
 

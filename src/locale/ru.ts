@@ -120,6 +120,7 @@ export const localeRu: TaoLocale = {
         addedText: 'Добавлена метка «{text}»',
         removedText: 'Метка «{text}» убрана',
         repeatedText: 'Метка «{text}» уже есть',
+        missingText: 'Не найдено',
         limitText: { one: 'Не больше {count} метки', few: 'Не больше {count} меток', many: 'Не больше {count} меток', other: 'Не больше {count} метки' },
     },
     colorPicker: {
