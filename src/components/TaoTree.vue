@@ -857,15 +857,15 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
     flex: 0 1 auto;
 }
 
-/* a described row: the name over a small quiet line; the chevron and the icon stay in the middle of both
-   строка с описанием: имя над мелкой тихой строкой; стрелка и иконка остаются посередине обеих */
-.tao-tree__row--described {
-    padding-block: calc(var(--tao-space-1) / 2);
-}
-
+/* A described row: the name over a small quiet line; the chevron and the icon stay in the middle of both. The air
+   above and below is the label's own: padding on the row would cut the indent guides, which stretch over its content
+   box only, into dashes.
+   Строка с описанием: имя над мелкой тихой строкой; стрелка и иконка остаются посередине обеих. Воздух сверху и снизу
+   у самой подписи: отступ строки порвал бы линии отступа, они тянутся только по её содержимому, в пунктир. */
 .tao-tree__label--described {
     display: flex;
     flex-direction: column;
+    padding-block: calc(var(--tao-space-1) / 2);
 }
 
 .tao-tree__name,
