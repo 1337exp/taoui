@@ -22,6 +22,13 @@ export interface TaoTreeNode {
      */
     hint?: string;
     /**
+     * A second line under the label, small and quiet: what the node is («Kingdom», «City»), a path, a status. The row
+     * grows to two lines. It is part of the row's accessible name.
+     * Вторая строка под именем, мелкая и тихая: что это за узел («Королевство», «Город»), путь, состояние. Строка
+     * становится двухстрочной. Входит в доступное имя строки.
+     */
+    description?: string;
+    /**
      * The colour of the label: `muted` for an excluded or ignored node, the others for a state (added, changed, broken).
      * Not the only sign of a state for a screen reader: say it in `hint` or the label too.
      * Цвет подписи: `muted` для исключённого или игнорируемого узла, остальные для состояния (добавлен, изменён, сломан).

@@ -516,6 +516,7 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
                     'tao-tree__row--dragged': dragging.has(row.node.id),
                     'tao-tree__row--pending': pending.has(row.node.id),
                     'tao-tree__row--cut': isCut(row.node.id),
+                    'tao-tree__row--described': !!row.node.description,
                 },
             ]"
             role="treeitem"
@@ -560,7 +561,15 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
                     <TaoIcon :name="row.node.icon!" />
                 </slot>
             </span>
-            <span class="tao-tree__label">
+            <!-- with a description the label is two lines: the name and, under it, the description
+                 с описанием подпись в две строки: имя и под ним описание -->
+            <span v-if="row.node.description" class="tao-tree__label tao-tree__label--described">
+                <span class="tao-tree__name">
+                    <slot name="label" v-bind="slotProps(row)">{{ row.node.label }}</slot>
+                </span>
+                <span class="tao-tree__description"><span class="tao-sr-only">, </span>{{ row.node.description }}</span>
+            </span>
+            <span v-else class="tao-tree__label">
                 <slot name="label" v-bind="slotProps(row)">{{ row.node.label }}</slot>
             </span>
             <!-- the hidden comma keeps the name and the hint two words for a screen reader («App.vue, changed»)
@@ -848,6 +857,31 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
     flex: 0 1 auto;
 }
 
+/* a described row: the name over a small quiet line; the chevron and the icon stay in the middle of both
+   строка с описанием: имя над мелкой тихой строкой; стрелка и иконка остаются посередине обеих */
+.tao-tree__row--described {
+    padding-block: calc(var(--tao-space-1) / 2);
+}
+
+.tao-tree__label--described {
+    display: flex;
+    flex-direction: column;
+}
+
+.tao-tree__name,
+.tao-tree__description {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tao-tree__description {
+    color: var(--_quiet);
+    font-size: var(--tao-font-size-xs);
+    line-height: 1.3;
+}
+
 .tao-tree__hint {
     flex: 1 1000 auto;
     min-width: 0;
@@ -909,6 +943,7 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
 }
 
 .tao-tree__row--disabled .tao-tree__label,
+.tao-tree__row--disabled .tao-tree__description,
 .tao-tree__row--disabled .tao-tree__hint {
     color: var(--tao-color-text-disabled);
 }

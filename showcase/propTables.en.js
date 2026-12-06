@@ -819,7 +819,7 @@ export const propTablesEn = {
     {
       title: 'TaoTree',
       rows: [
-        r('items', 'TaoTreeNode[]', '—', "{ id, label, icon?, children?, hasChildren?, disabled?, hint?, tone? }. hasChildren without children — the children come from load when it opens. hint — a quiet note after the label («library root»). tone — the colour of the label: 'muted' | 'accent' | 'info' | 'success' | 'warning' | 'danger'"),
+        r('items', 'TaoTreeNode[]', '—', "{ id, label, icon?, children?, hasChildren?, disabled?, hint?, description?, tone? }. hasChildren without children — the children come from load when it opens. hint — a quiet note after the label («library root»). description — a second small line under the label («Kingdom», a path), the row becomes two lines. tone — the colour of the label: 'muted' | 'accent' | 'info' | 'success' | 'warning' | 'danger'"),
         r('v-model:expanded', 'string[]', 'own', 'Ids of the expanded nodes. Without a model the tree keeps them itself. A saved view can be put back: open lazy folders load by themselves, level by level; a failed load closes the folder (load-error)'),
         r('selection', "'none' | 'single' | 'multiple'", "'single'", 'Selection mode. none — a click on a folder toggles it'),
         r('v-model:selected', 'string | string[] | null', 'own', 'An id (single) or a list of ids (multiple)'),
