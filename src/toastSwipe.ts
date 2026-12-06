@@ -48,12 +48,20 @@ export function swipeOpacity(dx: number, width: number): number {
     return 1 - 0.7 * Math.min(1, Math.abs(dx) / width);
 }
 
-/** Speed sideways (px per ms, signed) over the last `windowMs` of the samples. / Скорость вбок (px за мс, со знаком) за последние `windowMs`. */
-export function swipeVelocity(samples: readonly SwipeSample[], windowMs = 100): number {
-    const last = samples[samples.length - 1];
-    if (!last) {
+/**
+ * Speed sideways (px per ms, signed) over the last `windowMs` up to `now` (the moment of release; by default the last sample). A finger
+ * that was held still before it let go has no speed: no `pointermove` comes while it stands, so the last samples alone would still say
+ * «fast».
+ * Скорость вбок (px за мс, со знаком) за последние `windowMs` до `now` (момента отпускания; по умолчанию последнего замера). У пальца,
+ * постоявшего перед отпусканием, скорости нет: пока он стоит, `pointermove` не приходит, и одни последние замеры всё ещё говорили бы
+ * «быстро».
+ */
+export function swipeVelocity(samples: readonly SwipeSample[], windowMs = 100, now?: number): number {
+    const tail = samples[samples.length - 1];
+    if (!tail) {
         return 0;
     }
+    const last = now !== undefined && now > tail.t ? { t: now, x: tail.x } : tail;
     const first = samples.find((sample) => last.t - sample.t <= windowMs) ?? last;
     const dt = last.t - first.t;
     return dt > 0 ? (last.x - first.x) / dt : 0;

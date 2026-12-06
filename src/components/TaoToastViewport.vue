@@ -227,12 +227,15 @@ function enterName(position: TaoToastPosition) {
     grid-template-rows: 0fr;
 }
 
-.tao-toast-top-leave-active :deep(.tao-toast),
-.tao-toast-center-leave-active :deep(.tao-toast) {
+/* a toast that was swiped away has left already (it slid out of sight): the fade would draw it back from the edge to the middle, so only
+   the row folds
+   смахнутый тост уже ушёл (уехал из виду): затухание тянуло бы его с края обратно к середине, поэтому сворачивается только ряд */
+.tao-toast-top-leave-active :deep(.tao-toast:not([data-tao-swiped])),
+.tao-toast-center-leave-active :deep(.tao-toast:not([data-tao-swiped])) {
     animation: tao-toast-fade-out-up var(--tao-duration-slow) var(--tao-ease-base) forwards;
 }
 
-.tao-toast-bottom-leave-active :deep(.tao-toast) {
+.tao-toast-bottom-leave-active :deep(.tao-toast:not([data-tao-swiped])) {
     animation: tao-toast-fade-out-down var(--tao-duration-slow) var(--tao-ease-base) forwards;
 }
 

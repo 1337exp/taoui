@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.4.1
+
+A patch: nothing to migrate.
+
+- **`toast` swipe: a toast that was swiped away no longer slides back to the middle on its way out.** After the toast left the screen sideways (it stayed at 30% opacity, not at 0), the viewport's own leave animation (`fade-out-up`: a move up and a fade) started from where the toast stood and drew it back from the edge to the centre-top in 0.4 s: «it almost vanished, then jumped to the centre». Now the toast ends invisible (opacity 0) and is marked `data-tao-swiped`, and the leave animation skips a marked toast: only the row folds. `e2e/showcase.e2e.ts` samples the toast every frame on its way out (it came back to 410 px before the fix, never below 664 px now). Reported by the owner.
+- **`toast` swipe: a toast carried quickly, held still and then let go no longer counts as a fling.** The speed was taken from the last moves, and no `pointermove` comes while a finger stands, so a pull of 60 px that was held for half a second and released still closed the toast. The speed is now counted up to the moment of release (`swipeVelocity(samples, windowMs, now)`: a finger that stood still has none). Found by the real-Chrome check above. `tests/toastSwipe.test.ts`, `tests/toast.swipe.test.ts`.
+
 ## 6.4.0
 
 A minor: one optional prop, **on by default**. Nothing to migrate; `swipeToClose: false` takes it away.

@@ -31,6 +31,13 @@ describe('swipeVelocity', () => {
         // the slow start is out of the window / медленное начало вне окна
         expect(swipeVelocity([{ t: 0, x: 0 }, { t: 900, x: 10 }, { t: 950, x: 60 }])).toBe(1);
     });
+
+    it('is nothing for a finger that stood still before it let go', () => {
+        const fast = [{ t: 0, x: 0 }, { t: 20, x: 40 }];
+        expect(swipeVelocity(fast)).toBe(2);
+        expect(swipeVelocity(fast, 100, 520)).toBe(0); // released half a second later
+        expect(swipeVelocity(fast, 100, 60)).toBeCloseTo(40 / 60); // released at once: still moving
+    });
 });
 
 describe('shouldDismissSwipe', () => {

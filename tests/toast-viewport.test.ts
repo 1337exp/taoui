@@ -30,7 +30,9 @@ describe('TaoToastViewport: centred positions', () => {
 describe('TaoToastViewport: a glass toast keeps its blur while it fades', () => {
     it('the fade runs on the toast itself: an ancestor below opacity 1 would switch the backdrop blur off', () => {
         expect(css).toMatch(/\.tao-toast-top-enter-active :deep\(\.tao-toast\)[^{]*\{[^}]*animation: tao-toast-bounce-in/);
-        expect(css).toMatch(/\.tao-toast-bottom-leave-active :deep\(\.tao-toast\) \{[^}]*animation: tao-toast-fade-out-down/);
+        // a toast that was swiped away (`data-tao-swiped`) has no fade: it would draw it back from the edge to the middle
+        expect(css).toMatch(/\.tao-toast-bottom-leave-active :deep\(\.tao-toast:not\(\[data-tao-swiped\]\)\) \{[^}]*animation: tao-toast-fade-out-down/);
+        expect(css).toMatch(/\.tao-toast-top-leave-active :deep\(\.tao-toast:not\(\[data-tao-swiped\]\)\)/);
         expect(css).not.toMatch(/\.tao-toast-slot__inner \{[^}]*animation/);
     });
 

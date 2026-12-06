@@ -147,7 +147,23 @@ describe('the kit in a real browser', () => {
         await page.mouse.move(x, y);
         await page.mouse.down();
         await page.mouse.move(x + box.width * 0.6, y, { steps: 8 });
+        // it must leave the way it went: it never comes back towards the middle on its way out (it once slid back, up and faded)
+        await page.evaluate(() => {
+            const el = document.querySelector('.tao-toast')!;
+            const w = window as unknown as { __least: number };
+            w.__least = Infinity;
+            const start = performance.now();
+            const frame = () => {
+                const r = el.getBoundingClientRect();
+                if (r.width) w.__least = Math.min(w.__least, r.left);
+                if (performance.now() - start < 900) requestAnimationFrame(frame);
+            };
+            frame();
+        });
         await page.mouse.up();
+        await page.waitForTimeout(1000);
+        const least = await page.evaluate(() => (window as unknown as { __least: number }).__least);
+        expect(least).toBeGreaterThan(box.x + box.width * 0.55);
         await toast.waitFor({ state: 'detached' });
         await close();
     });

@@ -272,7 +272,7 @@ function onSwipeMove(event: PointerEvent) {
 
 function onSwipeEnd(event: PointerEvent) {
     if (swipe && event.pointerId === swipe.pointerId) {
-        endSwipe(event.type === 'pointerup');
+        endSwipe(event.type === 'pointerup', event.timeStamp);
     }
 }
 
@@ -284,7 +284,7 @@ function abortSwipe() {
     }
 }
 
-function endSwipe(released: boolean) {
+function endSwipe(released: boolean, now?: number) {
     const current = swipe;
     if (!current) {
         return;
@@ -296,10 +296,14 @@ function endSwipe(released: boolean) {
     }
     const el = rootEl.value;
     const width = el?.offsetWidth ?? 0;
-    if (el && released && shouldDismissSwipe(current.dx, width, swipeVelocity(current.samples))) {
+    if (el && released && shouldDismissSwipe(current.dx, width, swipeVelocity(current.samples, undefined, now))) {
         // out the way it went, then the row folds (the viewport's leave) / уходит туда, куда шёл, потом ряд сворачивается (уход в viewport)
         const way = current.dx < 0 ? -1 : 1;
         placeToast(way * (width + 24), true);
+        // out of sight at the end, and marked: the viewport's leave must not draw it back (a data attribute, which a re-render keeps)
+        // в конце вне поля зрения и с меткой: уход во viewport не должен тянуть его обратно (атрибут data, его перерисовка не трогает)
+        el.style.opacity = '0';
+        el.dataset.taoSwiped = '';
         if (reducedMotion.value) {
             close();
             return;

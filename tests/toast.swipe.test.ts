@@ -72,6 +72,9 @@ describe('a toast swiped away', () => {
         expect(el.classList.contains('tao-toast--swiping')).toBe(true);
         pointer(el, 'pointermove', 300, 50, { timeStamp: 800 });
         pointer(el, 'pointerup', 300, 50, { timeStamp: 800 });
+        // it goes out of sight where it went, and is marked so that the viewport's leave does not draw it back to the middle
+        expect(el.style.opacity).toBe('0');
+        expect(el.hasAttribute('data-tao-swiped')).toBe(true);
         await wait(400);
         expect(closed).toHaveBeenCalledTimes(1);
         expect(count()).toBe(0);
@@ -89,6 +92,17 @@ describe('a toast swiped away', () => {
         swipe(el, 80);
         await wait(400);
         expect(count()).toBe(0);
+    });
+
+    it('comes back when it was carried quickly, held still and then let go', async () => {
+        const el = await shown();
+        pointer(el, 'pointerdown', 100, 50, { timeStamp: 0 });
+        pointer(el, 'pointermove', 130, 50, { timeStamp: 10 });
+        pointer(el, 'pointermove', 160, 50, { timeStamp: 20 });
+        pointer(el, 'pointerup', 160, 50, { timeStamp: 620 });
+        await wait(30);
+        expect(count()).toBe(1);
+        expect(el.style.transform).toBe('');
     });
 
     it('comes back when it was not carried far enough', async () => {
