@@ -21,6 +21,11 @@ describe('icon registry', () => {
         expect(resolveTaoIcon('tao-globe')?.body).toContain('<circle cx="12" cy="12" r="9"/>');
     });
 
+    it('has a sort icon: an arrow down beside an arrow up', () => {
+        expect(taoIconNames).toContain('tao-sort');
+        expect(resolveTaoIcon('tao-sort')?.body).toMatch(/^<path d="M7 5v14.*M17 19V5/);
+    });
+
     it('a name without the prefix is not a built-in icon', () => {
         expect(resolveTaoIcon('check')).toBeUndefined();
         expect(resolveTaoIcon('tao-no-such-icon')).toBeUndefined();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.9.0
+
+A minor: one new built-in icon. Nothing to migrate.
+
+- **`tao-sort`: an icon for the menu that orders a list** (by name, by last edit, by date). An arrow down on the left and an arrow up on the right, on the 24 grid with the same 5–19 reach as `tao-arrow-up` / `tao-arrow-down`. Now 46 built-in icons. An app that registered its own `sort` through `registerTaoIcons` can drop it and use `tao-sort`. `tests/icons.test.ts`, `tests/phone.test.ts`. Asked by the Storyteller app.
+
 ## 6.8.0
 
 A minor: new props of `TaoProgress`. Nothing to migrate: the bar is as it was.
