@@ -2,7 +2,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import TaoButton from './TaoButton.vue';
 import TaoIcon from './TaoIcon.vue';
+import { listenFocusLoss } from '../focusLoss';
 import { useTaoLocale } from '../locale';
+import { useReducedMotion } from '../primitives/useReducedMotion';
+import { shouldDismissSwipe, swipeIntent, swipeOpacity, swipeVelocity, type SwipeSample } from '../toastSwipe';
 import { removeToast, toastDefaults } from '../toast/store';
 import type { TaoToastRecord } from '../toast/types';
 import { surfaceClass } from '../surface';
@@ -66,15 +69,22 @@ function resume() {
 // пользователь клавиатуры тоже не опоздал; оно идёт снова, когда ушли и указатель, и фокус
 const hovered = ref(false);
 const focusedInside = ref(false);
+// a swipe is in the hand (the toast follows the finger): the time stands / смахивание в руке (тост идёт за пальцем): время стоит
+const swiping = ref(false);
 function onEnter() {
     hovered.value = true;
     pause();
 }
-function onLeave() {
-    hovered.value = false;
-    if (!focusedInside.value && !away.value) {
+// the time runs again only when nothing holds it: not the pointer, not the focus, not the absence, not a swipe in the hand
+// время идёт снова, только когда его ничто не держит: ни указатель, ни фокус, ни отсутствие, ни смахивание в руке
+function settle() {
+    if (!hovered.value && !focusedInside.value && !away.value && !swiping.value) {
         resume();
     }
+}
+function onLeave() {
+    hovered.value = false;
+    settle();
 }
 function onFocusIn() {
     focusedInside.value = true;
@@ -85,9 +95,7 @@ function onFocusOut(event: FocusEvent) {
         return;
     }
     focusedInside.value = false;
-    if (!hovered.value && !away.value) {
-        resume();
-    }
+    settle();
 }
 
 // a snackbar: no title and an action — the text and the action share one line, the action at the end, as a text
@@ -122,7 +130,7 @@ watch(
         startTimer();
         // the new content is as much under the pointer, the focus or the absence as the old one was
         // новое содержимое так же под указателем, фокусом или отсутствием, как было старое
-        if (hovered.value || focusedInside.value || away.value) {
+        if (hovered.value || focusedInside.value || away.value || swiping.value) {
             pause();
         }
     },
@@ -150,9 +158,7 @@ function comeBack() {
     }
     away.value = false;
     hovered.value = Boolean(rootEl.value?.matches(':hover'));
-    if (!hovered.value && !focusedInside.value) {
-        resume();
-    }
+    settle();
 }
 function onVisibility() {
     if (document.hidden) {
@@ -182,19 +188,169 @@ onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', onVisibility);
     clearTimer();
 });
+
+// The swipe: a toast is carried sideways by a finger or a mouse and goes when carried far enough or flung (src/toastSwipe.ts), else it
+// comes back. It does not start from a button, a link or a field (they keep their click), a vertical move is left to the page scroll
+// (`touch-action: pan-y`), and the time stands while the toast is in the hand.
+// Смахивание: тост уносят вбок пальцем или мышью, он уходит, если унесён далеко или брошен (src/toastSwipe.ts), иначе возвращается.
+// Оно не начинается от кнопки, ссылки или поля (у них остаётся свой клик), движение вверх-вниз отдано прокрутке страницы
+// (`touch-action: pan-y`), а время стоит, пока тост в руке.
+const SWIPE_NOT_FROM = 'button, a, input, select, textarea, label, [role="button"], [contenteditable]';
+const reducedMotion = useReducedMotion();
+const swipeable = computed(() => props.toast.swipeToClose !== false);
+
+interface Swipe {
+    pointerId: number;
+    startX: number;
+    startY: number;
+    active: boolean;
+    dx: number;
+    samples: SwipeSample[];
+}
+let swipe: Swipe | null = null;
+
+function capture(pointerId: number, on: boolean) {
+    try {
+        if (on) {
+            rootEl.value?.setPointerCapture?.(pointerId);
+        } else {
+            rootEl.value?.releasePointerCapture?.(pointerId);
+        }
+    } catch {
+        /* no such pointer */
+    }
+}
+
+function placeToast(dx: number | null, animate: boolean) {
+    const el = rootEl.value;
+    if (!el) {
+        return;
+    }
+    el.style.transition = animate && !reducedMotion.value ? 'transform var(--tao-duration-base) var(--tao-ease-base), opacity var(--tao-duration-base) var(--tao-ease-base)' : 'none';
+    el.style.transform = dx === null ? '' : `translateX(${dx}px)`;
+    el.style.opacity = dx === null ? '' : String(swipeOpacity(dx, el.offsetWidth));
+}
+
+function onSwipeDown(event: PointerEvent) {
+    if (!swipeable.value || swipe || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) {
+        return;
+    }
+    if ((event.target as Element | null)?.closest(SWIPE_NOT_FROM)) {
+        return;
+    }
+    swipe = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, active: false, dx: 0, samples: [{ t: event.timeStamp, x: event.clientX }] };
+}
+
+function onSwipeMove(event: PointerEvent) {
+    if (!swipe || event.pointerId !== swipe.pointerId) {
+        return;
+    }
+    const dx = event.clientX - swipe.startX;
+    if (!swipe.active) {
+        const intent = swipeIntent(dx, event.clientY - swipe.startY);
+        if (intent === 'scroll') {
+            swipe = null;
+            return;
+        }
+        if (intent === 'pending') {
+            return;
+        }
+        // the touch became a swipe: from here the toast is held (also when the pointer leaves it) and the time stands
+        // касание стало смахиванием: с этой минуты тост держим (и когда указатель с него уходит), а время стоит
+        swipe.active = true;
+        swiping.value = true;
+        pause();
+        capture(event.pointerId, true);
+    }
+    swipe.dx = dx;
+    swipe.samples.push({ t: event.timeStamp, x: event.clientX });
+    if (swipe.samples.length > 8) {
+        swipe.samples.shift();
+    }
+    placeToast(dx, false);
+}
+
+function onSwipeEnd(event: PointerEvent) {
+    if (swipe && event.pointerId === swipe.pointerId) {
+        endSwipe(event.type === 'pointerup');
+    }
+}
+
+// the pointer is gone without a pointerup (the window lost the focus, the capture was taken away): the toast does not stay in the hand
+// указатель пропал без pointerup (окно потеряло фокус, захват отобрали): тост не остаётся «в руке»
+function abortSwipe() {
+    if (swipe) {
+        endSwipe(false);
+    }
+}
+
+function endSwipe(released: boolean) {
+    const current = swipe;
+    if (!current) {
+        return;
+    }
+    swipe = null;
+    capture(current.pointerId, false);
+    if (!current.active) {
+        return;
+    }
+    const el = rootEl.value;
+    const width = el?.offsetWidth ?? 0;
+    if (el && released && shouldDismissSwipe(current.dx, width, swipeVelocity(current.samples))) {
+        // out the way it went, then the row folds (the viewport's leave) / уходит туда, куда шёл, потом ряд сворачивается (уход в viewport)
+        const way = current.dx < 0 ? -1 : 1;
+        placeToast(way * (width + 24), true);
+        if (reducedMotion.value) {
+            close();
+            return;
+        }
+        let gone = false;
+        const finish = () => {
+            if (!gone) {
+                gone = true;
+                close();
+            }
+        };
+        el.addEventListener('transitionend', finish, { once: true });
+        window.setTimeout(finish, 320);
+        return;
+    }
+    // it comes back, and the time goes on / возвращается, и время идёт дальше
+    placeToast(null, true);
+    window.setTimeout(() => {
+        if (rootEl.value && !swipe) {
+            rootEl.value.style.transition = '';
+        }
+    }, 320);
+    swiping.value = false;
+    settle();
+}
+
+let stopFocusLoss: (() => void) | undefined;
+onMounted(() => {
+    stopFocusLoss = listenFocusLoss(abortSwipe);
+});
+onBeforeUnmount(() => {
+    stopFocusLoss?.();
+});
 </script>
 
 <template>
     <div
         ref="rootEl"
         class="tao-toast"
-        :class="[toneClass(toast.type === 'neutral' ? undefined : toast.type), surfaceClass(toast.surface), { 'tao-toast--paused': paused }]"
+        :class="[toneClass(toast.type === 'neutral' ? undefined : toast.type), surfaceClass(toast.surface), { 'tao-toast--paused': paused, 'tao-toast--swipeable': swipeable,'tao-toast--swiping': swiping }]"
         :role="toast.type === 'danger' || toast.type === 'warning' ? 'alert' : 'status'"
         :aria-busy="toast.loading || undefined"
         @mouseenter="onEnter"
         @mouseleave="onLeave"
         @focusin="onFocusIn"
         @focusout="onFocusOut"
+        @pointerdown="onSwipeDown"
+        @pointermove="onSwipeMove"
+        @pointerup="onSwipeEnd"
+        @pointercancel="onSwipeEnd"
+        @lostpointercapture="abortSwipe"
     >
         <span v-if="hasIcon" class="tao-toast__icon" aria-hidden="true">
             <span v-if="toast.loading" class="tao-toast__spinner"></span>
@@ -272,6 +428,18 @@ onBeforeUnmount(() => {
     transition:
         background-color var(--tao-duration-slow) var(--tao-ease-base),
         border-color var(--tao-duration-slow) var(--tao-ease-base);
+}
+
+/* A swipeable toast leaves the vertical move to the page and takes the sideways one; while it is carried it is not a text to select
+   Смахиваемый тост отдаёт вертикальное движение странице и берёт боковое; пока его несут, это не текст для выделения */
+.tao-toast--swipeable {
+    touch-action: pan-y;
+}
+
+.tao-toast--swiping {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grabbing;
 }
 
 /* Glass keeps the tone tint; its own edge replaces the border. / Стекло сохраняет оттенок тона; край стекла вместо рамки. */

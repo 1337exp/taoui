@@ -28,6 +28,8 @@ export interface TaoToastRecord {
     position: TaoToastPosition;
     closable: boolean;
     progress: boolean;
+    /** Not set (a record made by hand before 6.4): swiped away, as by default. / Не задано (запись, собранная вручную до 6.4): смахивается, как по умолчанию. */
+    swipeToClose?: boolean;
     surface: TaoSurface;
     displayMode?: TaoToastDisplayMode;
     dedupeId?: string;
@@ -49,6 +51,8 @@ export interface TaoToastDefaults {
     timeout: number;
     closable: boolean;
     progress: boolean;
+    /** `true` by default: a toast is swiped away sideways. / По умолчанию `true`: тост смахивают вбок. */
+    swipeToClose: boolean;
     /** Not set: the text of the locale in effect. / Не задан: текст действующей локали. */
     closeLabel?: string | undefined;
     /** `glass` by default; `flat` turns it off. / По умолчанию `glass`; `flat` выключает. */
@@ -68,6 +72,8 @@ export interface TaoToastOptions {
     icon?: string;
     closable?: boolean;
     progress?: boolean;
+    /** Swipe the toast away sideways (a finger or a mouse); `true` by default, `false` keeps it. / Смахивание тоста вбок; по умолчанию `true`, `false` оставляет тост. */
+    swipeToClose?: boolean;
     surface?: TaoSurface;
     id?: string;
     once?: boolean;

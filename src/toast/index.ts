@@ -97,6 +97,7 @@ function show(options: TaoToastOptions): TaoToastHandle {
         // у snackbar (без заголовка, с действием) крестика нет, если не попросили: рядом с действием по нему промахиваются
         closable: options.closable !== undefined ? options.closable : title || !actions.length ? toastDefaults.closable : false,
         progress: options.progress ?? toastDefaults.progress,
+        swipeToClose: options.swipeToClose ?? toastDefaults.swipeToClose,
         surface: options.surface ?? toastDefaults.surface,
         displayMode,
         dedupeId,
@@ -111,7 +112,7 @@ function show(options: TaoToastOptions): TaoToastHandle {
 type Shortcut = (message: string, options?: Omit<TaoToastOptions, 'message' | 'type'>) => TaoToastHandle;
 
 export interface TaoToastApi {
-    /** `toast({ message, title?, type?, timeout?, position?, icon?, closable?, progress?, surface?, id?, once?, replace?, actions?, onClosed?, loading? })`. */
+    /** `toast({ message, title?, type?, timeout?, position?, icon?, closable?, progress?, swipeToClose?, surface?, id?, once?, replace?, actions?, onClosed?, loading? })`. */
     (options: TaoToastOptions): TaoToastHandle;
     success: Shortcut;
     danger: Shortcut;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.4.0
+
+A minor: one optional prop, **on by default**. Nothing to migrate; `swipeToClose: false` takes it away.
+
+- **`toast`: a toast is swiped away sideways.** The toasts came to TaoUI from iziToast without its `drag` (a swipe that closes a toast, the thing that is handy on a phone). Now a toast follows a finger or a mouse sideways, fades towards the edge and goes when carried **40% of its width**, or **flung** the way it was carried (0.5 px/ms over at least 24 px; a flick that is too short, or a fling back, does not count); otherwise it comes back. `toast({ swipeToClose: false })` keeps one toast, `toast.defaults({ swipeToClose: false })` all of them (the name is the one of `TaoDrawer`). Details: it does not start from a button, a link or a field (an action keeps its click); the vertical move is left to the page scroll (`touch-action: pan-y`), so a toast on a scrolling page does not steal the scroll; **the time stands while the toast is in the hand** and runs again when it comes back; a swipe whose `pointerup` never comes (Alt-Tab, a system gesture, a taken capture) ends on its own and the toast settles back; with `prefers-reduced-motion` it goes and returns without the slide. The swipe does not depend on `closable` (a snackbar has no cross, and Material's snackbar is swiped), so `swipeToClose: false` is the way to keep a toast. The pure part is `src/toastSwipe.ts` (`swipeIntent`, `swipeVelocity`, `shouldDismissSwipe`, `swipeOpacity`). `tests/toastSwipe.test.ts`, `tests/toast.swipe.test.ts`; in a real Chrome `e2e/showcase.e2e.ts`.
+
 ## 6.3.1
 
 A patch: nothing to migrate.

@@ -17,6 +17,7 @@ export const toastDefaults: TaoToastDefaults = {
     timeout: 3000,
     closable: true,
     progress: true,
+    swipeToClose: true,
     // no text of its own: the label of the close button comes from the locale in effect where the viewport stands (`toast.defaults({ closeLabel })` sets one)
     // своего текста нет: подпись кнопки закрытия берётся из локали там, где стоит viewport (`toast.defaults({ closeLabel })` задаёт свою)
     closeLabel: undefined,

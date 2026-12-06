@@ -118,6 +118,57 @@ describe('the kit in a real browser', () => {
         await close();
     });
 
+    it('a toast is swiped away sideways: it follows the pointer, a short pull brings it back, a long one takes it away', async () => {
+        const { page, close } = await open();
+        await section(page, 'toast');
+        await sectionButton(page, /toast\(\)/).click();
+        const toast = page.locator('.tao-toast').first();
+        await toast.waitFor();
+        // under the pointer at once, so the 3 s of its life stand while the test works; the bounce of its entrance is over after that wait:
+        // an animation outranks the inline transform
+        await toast.hover();
+        await page.waitForTimeout(500);
+        const box = (await toast.boundingBox())!;
+        const y = box.y + box.height / 2;
+        const x = box.x + box.width / 2;
+
+        // a short pull follows the pointer, and on release it comes back
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 30, y, { steps: 4 });
+        await page.mouse.move(x + 60, y, { steps: 4 });
+        expect(await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeGreaterThan(40);
+        await page.waitForTimeout(500); // slow: a pull that stands still has no speed
+        await page.mouse.up();
+        await page.waitForTimeout(500);
+        expect(await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBe(0);
+
+        // a long one takes it away
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + box.width * 0.6, y, { steps: 8 });
+        await page.mouse.up();
+        await toast.waitFor({ state: 'detached' });
+        await close();
+    });
+
+    it('a vertical pull does not move a toast: that move belongs to the page', async () => {
+        const { page, close } = await open();
+        await section(page, 'toast');
+        await sectionButton(page, /toast\(\)/).click();
+        const toast = page.locator('.tao-toast').first();
+        await toast.waitFor();
+        await toast.hover();
+        await page.waitForTimeout(500);
+        const box = (await toast.boundingBox())!;
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width / 2 + 3, box.y + box.height / 2 + 60, { steps: 4 });
+        expect(await toast.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41)).toBe(0);
+        await page.mouse.up();
+        await close();
+    });
+
     it('TaoSelect: the focus stays on the trigger, the arrows move the active option, Escape closes', async () => {
         const { page, close } = await open();
         await section(page, 'select');
