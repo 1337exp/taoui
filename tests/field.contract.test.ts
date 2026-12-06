@@ -10,6 +10,7 @@ import TaoFormField from '../src/components/TaoFormField.vue';
 import TaoInput from '../src/components/TaoInput.vue';
 import TaoInputNumber from '../src/components/TaoInputNumber.vue';
 import TaoPresetInput from '../src/components/TaoPresetInput.vue';
+import TaoTagInput from '../src/components/TaoTagInput.vue';
 import TaoQuantity from '../src/components/TaoQuantity.vue';
 import TaoRadio from '../src/components/TaoRadio.vue';
 import TaoSwitch from '../src/components/TaoSwitch.vue';
@@ -25,6 +26,7 @@ const controls: [string, unknown, Record<string, unknown>, string][] = [
     ['TaoInputNumber', TaoInputNumber, { modelValue: 1 }, 'input'],
     ['TaoCombobox', TaoCombobox, { items: [] }, 'input'],
     ['TaoPresetInput', TaoPresetInput, { options: [] }, 'input'],
+    ['TaoTagInput', TaoTagInput, {}, 'input.tao-tag-input__input'],
     ['TaoQuantity', TaoQuantity, { modelValue: 1 }, 'input'],
     ['TaoDragNumber', TaoDragNumber, { modelValue: 1 }, 'input'],
     ['TaoSwitch', TaoSwitch, {}, 'input'],
@@ -50,7 +52,7 @@ describe('every control takes the contract', () => {
         const w = mount(component as never, { props: { ...props, name: 'field', required: true, id: 'mine', invalid: true } as never });
         const el = w.find(control);
         // a combobox sends the id of the pick, not the text in its input: through a hidden one
-        const holder = label === 'TaoCombobox' ? w.find('input.tao-sr-only') : el;
+        const holder = label === 'TaoCombobox' || label === 'TaoTagInput' ? w.find('input.tao-sr-only') : el;
         expect(holder.attributes('name')).toBe('field');
         expect(holder.attributes('required')).toBeDefined();
         expect(el.attributes('id')).toBe('mine');
@@ -79,6 +81,7 @@ describe('readOnly', () => {
         ['TaoQuantity', TaoQuantity, { modelValue: 1 }, 'input'],
         ['TaoDragNumber', TaoDragNumber, { modelValue: 1 }, 'input'],
         ['TaoPresetInput', TaoPresetInput, { options: [{ value: 1, label: 'One' }], modelValue: 1 }, 'input'],
+        ['TaoTagInput', TaoTagInput, { modelValue: ['a'] }, 'input.tao-tag-input__input'],
     ] as [string, unknown, Record<string, unknown>, string][])('%s: the control is readonly, not disabled', (_, component, props, control) => {
         const w = mount(component as never, { props: { ...props, readOnly: true } as never });
         const el = w.find(control);

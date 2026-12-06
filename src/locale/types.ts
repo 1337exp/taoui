@@ -158,6 +158,21 @@ export interface TaoLocale {
     stages: { ariaLabel: string; statusLabels: Record<TaoStageStatus, string> };
     table: { emptyText: string };
     tag: { closeLabel: string };
+    /** What a screen reader hears from TaoTagInput; `{text}` is the tag. / Что слышит скринридер от TaoTagInput; `{text}` — метка. */
+    tagInput: {
+        /** The name of the list of tags. / Имя списка меток. */
+        listLabel: string;
+        /** The cross of one tag. / Крестик одной метки. */
+        removeLabel: string;
+        /** A tag picked by the arrows or by Backspace. / Метка, выбранная стрелками или Backspace. */
+        selectedText: string;
+        addedText: string;
+        removedText: string;
+        /** A tag that is already there was typed again. / Набрали метку, которая уже есть. */
+        repeatedText: string;
+        /** `{count}` — the limit (`max`). A string or plural forms. / предел (`max`). Строка или формы числа. */
+        limitText: TaoText;
+    };
     colorPicker: {
         /** Square of saturation and brightness. / Квадрат насыщенности и яркости. */
         areaLabel: string;

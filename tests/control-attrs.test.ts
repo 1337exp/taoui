@@ -11,6 +11,7 @@ import TaoQuantity from '../src/components/TaoQuantity.vue';
 import TaoDragNumber from '../src/components/TaoDragNumber.vue';
 import TaoCombobox from '../src/components/TaoCombobox.vue';
 import TaoPresetInput from '../src/components/TaoPresetInput.vue';
+import TaoTagInput from '../src/components/TaoTagInput.vue';
 import TaoDate from '../src/components/TaoDate.vue';
 import TaoDateRange from '../src/components/TaoDateRange.vue';
 import TaoInput from '../src/components/TaoInput.vue';
@@ -23,7 +24,7 @@ import TaoTextarea from '../src/components/TaoTextarea.vue';
 // 5.8.2: the attributes of a field reach its control (an aria-label named nothing on the wrapper), the looks its wrapper.
 // 5.8.2: атрибуты поля доходят до элемента управления (aria-label на обёртке ничего не называл), внешний вид — до обёртки.
 
-const hiddenValue = new Set(['TaoCombobox', 'TaoSelect', 'TaoDate', 'TaoDate editable', 'TaoDateRange']);
+const hiddenValue = new Set(['TaoTagInput', 'TaoCombobox', 'TaoSelect', 'TaoDate', 'TaoDate editable', 'TaoDateRange']);
 
 const cases: [string, unknown, Record<string, unknown>, string][] = [
     ['TaoInput', TaoInput, {}, 'input'],
@@ -31,6 +32,7 @@ const cases: [string, unknown, Record<string, unknown>, string][] = [
     ['TaoInputNumber', TaoInputNumber, { modelValue: 1 }, 'input'],
     ['TaoCombobox', TaoCombobox, { items: [] }, 'input'],
     ['TaoPresetInput', TaoPresetInput, { options: [] }, 'input'],
+    ['TaoTagInput', TaoTagInput, {}, 'input.tao-tag-input__input'],
     ['TaoSelect', TaoSelect, { items: [] }, 'button.tao-select__trigger'],
     ['TaoDate', TaoDate, {}, 'button.tao-date__trigger'],
     ['TaoDate editable', TaoDate, { editable: true }, 'input.tao-date__input'],

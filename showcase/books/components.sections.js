@@ -16,6 +16,7 @@ import DemoSelect from '../components/DemoSelect.vue'
 import DemoSegmented from '../components/DemoSegmented.vue'
 import DemoCombobox from '../components/DemoCombobox.vue'
 import DemoPresetInput from '../components/DemoPresetInput.vue'
+import DemoTagInput from '../components/DemoTagInput.vue'
 import DemoDragNumber from '../components/DemoDragNumber.vue'
 import DemoCommandPalette from '../components/DemoCommandPalette.vue'
 import DemoDocTabs from '../components/DemoDocTabs.vue'
@@ -89,6 +90,7 @@ export const demoById = {
   'segmented': DemoSegmented,
   'combobox': DemoCombobox,
   'preset-input': DemoPresetInput,
+  'tag-input': DemoTagInput,
   'date': DemoDate,
   'pincode': DemoPinCode,
   'slider': DemoSlider,

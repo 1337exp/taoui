@@ -492,6 +492,23 @@ export const propTablesEn = {
       slots: 'aria-label, name, autocomplete and listeners reach the input, class and style the wrapper. The width of the input is the variable --tao-preset-input-width (4.5rem). update:modelValue: the new value. Keys: ↑ ↓ step, Home End go to the ends, Enter applies, Esc throws the text away; Tab applies and goes on. The arrows are not tab stops.',
     },
   ],
+  'tag-input': [
+    {
+      title: 'TaoTagInput',
+      rows: [
+        r('v-model', 'string[]', '[]', 'The tags, in order'),
+        r('placeholder', 'string', "''", 'The text of the empty field; shown while there are no tags'),
+        r('max', 'number', '—', 'The most tags. What does not fit (a paste, typing with commas) stays in the input; a screen reader hears the limit'),
+        r('suggestions', 'string[]', '[]', 'Suggestions under the field, as in TaoCombobox: typing filters them (case ignored), the ones already there are not shown; ↓ ↑ walk them, Enter or a press adds one. A typed text that matches a suggestion takes its spelling'),
+        r('size', "'small' | 'medium' | 'large'", 'inherited', 'Size, as TaoInput: one row of tags is as tall as a TaoInput of the same size'),
+        r('disabled', 'boolean', 'false', 'Disabled: no typing, no crosses'),
+        r('readOnly', 'boolean', 'false', 'The tags are seen and sent with the form, not changed: no crosses, typing, the keys and a paste do nothing; the focus stays'),
+        r('invalid', 'boolean', 'false', 'A red frame. The message goes to error of TaoFormField'),
+        r('id / name / required / autofocus', 'string / string / boolean / boolean', '— / — / false / false', 'The field contract (FieldProps). name sends the tags through a hidden input, joined by commas; required holds the form back while there are none'),
+      ],
+      slots: 'aria-label, autocomplete and listeners reach the input, class and style the wrapper. A tag is added by Enter, a comma, a paste (parted by commas and line breaks) and leaving the field; the spaces at the ends are trimmed, the empty ones and the repeats (case ignored) are left out. Keys: Backspace in an empty input selects the last tag, the next one removes it; ← → walk the tags, Delete removes the selected one, Esc lets it go. The crosses are not tab stops. The screen reader texts are the locale section tagInput (removeLabel, selectedText, addedText, removedText, repeatedText, limitText, listLabel).',
+    },
+  ],
   typeahead: [
     {
       title: 'TypeaheadPlayground',

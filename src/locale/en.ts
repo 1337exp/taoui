@@ -112,6 +112,15 @@ export const localeEn: TaoLocale = {
     },
     table: { emptyText: 'No data' },
     tag: { closeLabel: 'Remove' },
+    tagInput: {
+        listLabel: 'Tags',
+        removeLabel: 'Remove tag “{text}”',
+        selectedText: 'Tag “{text}” selected. Backspace or Delete removes it',
+        addedText: 'Added tag “{text}”',
+        removedText: 'Removed tag “{text}”',
+        repeatedText: 'Tag “{text}” is already there',
+        limitText: { one: 'No more than {count} tag', other: 'No more than {count} tags' },
+    },
     colorPicker: {
         areaLabel: 'Saturation and brightness',
         hueLabel: 'Hue',

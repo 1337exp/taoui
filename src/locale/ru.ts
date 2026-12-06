@@ -113,6 +113,15 @@ export const localeRu: TaoLocale = {
     },
     table: { emptyText: 'Нет данных' },
     tag: { closeLabel: 'Убрать' },
+    tagInput: {
+        listLabel: 'Метки',
+        removeLabel: 'Убрать метку «{text}»',
+        selectedText: 'Выбрана метка «{text}». Backspace или Delete убирает её',
+        addedText: 'Добавлена метка «{text}»',
+        removedText: 'Метка «{text}» убрана',
+        repeatedText: 'Метка «{text}» уже есть',
+        limitText: { one: 'Не больше {count} метки', few: 'Не больше {count} меток', many: 'Не больше {count} меток', other: 'Не больше {count} метки' },
+    },
     colorPicker: {
         areaLabel: 'Насыщенность и яркость',
         hueLabel: 'Оттенок',

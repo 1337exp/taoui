@@ -485,6 +485,23 @@ export const propTables = {
       slots: 'aria-label, name, autocomplete и слушатели доходят до поля ввода, class и style — до обёртки. Ширина поля — переменная --tao-preset-input-width (4.5rem). update:modelValue — новое значение. Клавиши: ↑ ↓ шагают, Home End — на концы, Enter применяет, Esc выбрасывает текст; Tab применяет и идёт дальше. Стрелки в Tab не попадают.',
     },
   ],
+  'tag-input': [
+    {
+      title: 'TaoTagInput',
+      rows: [
+        r('v-model', 'string[]', '[]', 'Метки по порядку'),
+        r('placeholder', 'string', "''", 'Текст пустого поля; виден, пока меток нет'),
+        r('max', 'number', '—', 'Предел числа меток. Что не поместилось (вставка, набор через запятую), остаётся в поле; диктор слышит предел'),
+        r('suggestions', 'string[]', '[]', 'Подсказки под полем, как у TaoCombobox: набор фильтрует их (без учёта регистра), уже стоящие не показываются; ↓ ↑ ходят, Enter или нажатие добавляет. Набранный текст, совпавший с подсказкой, берёт её написание'),
+        r('size', "'small' | 'medium' | 'large'", 'от предков', 'Размер, как у TaoInput: один ряд меток высотой с TaoInput того же размера'),
+        r('disabled', 'boolean', 'false', 'Неактивно: ни набора, ни крестиков'),
+        r('readOnly', 'boolean', 'false', 'Метки видны и уходят с формой, но не меняются: крестиков нет, набор, клавиши и вставка ничего не делают; фокус остаётся'),
+        r('invalid', 'boolean', 'false', 'Красная рамка. Текст ошибки — error у TaoFormField'),
+        r('id / name / required / autofocus', 'string / string / boolean / boolean', '— / — / false / false', 'Контракт поля (FieldProps). name отправляет метки через скрытый input, через запятую; required не пускает форму без меток'),
+      ],
+      slots: 'aria-label, autocomplete и слушатели доходят до поля ввода, class и style — до обёртки. Метка добавляется по Enter, запятой, при вставке (делится по запятым и переносам строк) и при уходе из поля; пробелы по краям обрезаются, пустые и повторы (без учёта регистра) не добавляются. Клавиши: Backspace в пустом поле выделяет последнюю метку, следующий убирает; ← → ходят по меткам, Delete убирает выбранную, Esc снимает выбор. Крестики не в порядке Tab. Тексты диктора — локаль tagInput (removeLabel, selectedText, addedText, removedText, repeatedText, limitText, listLabel).',
+    },
+  ],
   typeahead: [
     {
       title: 'TypeaheadPlayground',

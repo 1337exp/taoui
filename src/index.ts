@@ -29,6 +29,7 @@ import TaoLoader from './components/TaoLoader.vue';
 import TaoImage from './components/TaoImage.vue';
 import TaoCheckbox from './components/TaoCheckbox.vue';
 import TaoTag from './components/TaoTag.vue';
+import TaoTagInput from './components/TaoTagInput.vue';
 import TaoDivider from './components/TaoDivider.vue';
 import TaoFieldset from './components/TaoFieldset.vue';
 import TaoAnimatedBorder from './components/TaoAnimatedBorder.vue';
@@ -128,6 +129,7 @@ export {
     TaoImage,
     TaoCheckbox,
     TaoTag,
+    TaoTagInput,
     TaoDivider,
     TaoFieldset,
     TaoAnimatedBorder,

@@ -55,6 +55,7 @@ describe('a component whose root is the silhouette carries the radius itself', (
         ['TaoQuantity', '.tao-quantity', 'control'],
         ['TaoInput', '.tao-input-wrapper', 'control'],
         ['TaoPresetInput', '.tao-preset-input', 'control'],
+        ['TaoTagInput', '.tao-tag-input', 'control'],
         ['TaoColorInput', '.tao-color-input-root', 'control'],
         ['TaoTextarea', '.tao-textarea-wrap', 'sm'],
         ['TaoTextarea', '.tao-textarea-wrap--outline', 'control'],

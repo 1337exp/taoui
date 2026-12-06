@@ -29,6 +29,7 @@ export const navGroups = [
       { id: 'segmented', label: 'TaoSegmented', aliases: ['TaoSegmentedOption', 'Segmented'] },
       { id: 'combobox', label: 'TaoCombobox' },
       { id: 'preset-input', label: 'TaoPresetInput', aliases: ['presets', 'font size', 'zoom', 'stepper', 'spinbutton', 'размер шрифта', 'масштаб', 'заготовки', 'стрелки'] },
+      { id: 'tag-input', label: 'TaoTagInput', aliases: ['tags', 'chips', 'labels', 'token input', 'multi value', 'метки', 'теги', 'ярлыки', 'другие имена'] },
       { id: 'date', label: 'TaoDate / Range', aliases: ['TaoDate', 'TaoDateRange', 'DateRange'] },
       { id: 'pincode', label: 'TaoPinCode' },
       { id: 'color', label: 'TaoColorPicker / Input', aliases: ['TaoColorPicker', 'TaoColorInput', 'colorModel', 'палитра', 'цвет'] },

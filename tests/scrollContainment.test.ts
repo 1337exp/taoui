@@ -20,6 +20,7 @@ describe('a scrolling panel keeps the wheel at its end', () => {
         ['TaoSelect', '.tao-select__list'],
         ['TaoCombobox', '.tao-combobox__list'],
         ['TaoPresetInput', '.tao-preset-input__panel'],
+        ['TaoTagInput', '.tao-tag-input__options'],
         ['TaoMenu', '.tao-menu'],
         ['TaoPopover', '.tao-popover__panel'],
         ['TaoToolbar', '.tao-toolbar__menu'],
