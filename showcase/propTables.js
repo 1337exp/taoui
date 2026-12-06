@@ -367,7 +367,7 @@ export const propTables = {
         r('error', 'string', '—', 'Текст ошибки; если есть — поле invalid'),
         r('size', "'small' | 'medium' | 'large'", 'от предков', 'Размер контрола внутри'),
       ],
-      slots: 'default — сам контрол (Input, Select, Switch…). #label-end — после подписи (знак «?» с подсказкой, ссылка): соседний с подписью элемент, не часть её имени.',
+      slots: 'default — сам контрол (Input, Select, Switch…). #label-end — после подписи (знак «?» с подсказкой: `TaoButton variant="ghost" tone="neutral" icon="tao-help"` в `TaoTooltip`, не акцент; ссылка): соседний с подписью элемент, не часть её имени.',
     },
   ],
   segmented: [
