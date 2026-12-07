@@ -372,6 +372,8 @@ const mainRef = ref<HTMLElement | null>(null);
     --tao-workbench-rail: calc(var(--tao-control-height) + var(--tao-space-2));
     --tao-workbench-gap: var(--tao-space-2);
     --tao-workbench-glow: var(--tao-glow, var(--tao-color-accent));
+    /* the ground of the blocks (the workspace and the panels): what lies on it and needs a ground of its own (a sticky bar) takes this one / фон блоков: его берёт то, что лежит на них и нуждается в своём фоне (липкая панель) */
+    --tao-workbench-block-bg: light-dark(var(--tao-color-bg), color-mix(in srgb, var(--tao-color-bg) 55%, black));
 
     position: relative;
     display: grid;
@@ -567,7 +569,7 @@ const mainRef = ref<HTMLElement | null>(null);
     border: 1px solid color-mix(in srgb, var(--tao-color-border) var(--tao-frame-alpha, 100%), transparent);
     border-radius: var(--tao-radius-panel);
     /* darker than the chrome in the dark theme; white on the grey chrome in the light one (as in an IDE) / темнее оправы в тёмной теме; белые на серой оправе в светлой (как в IDE) */
-    background: light-dark(var(--tao-color-bg), color-mix(in srgb, var(--tao-color-bg) 55%, black));
+    background: var(--tao-workbench-block-bg);
 }
 
 .tao-workbench__block:focus {
