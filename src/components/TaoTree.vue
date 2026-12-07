@@ -20,6 +20,7 @@ import {
 import { useTreeLoad } from '../treeLoad';
 import { useTreeMenu } from '../treeMenu';
 import { useTreeMove } from '../treeMove';
+import { slotHasContent } from '../slots';
 import TaoIcon from './TaoIcon.vue';
 import TaoMenu from './TaoMenu.vue';
 import { warnRemoved } from '../deprecate';
@@ -156,6 +157,11 @@ defineSlots<{
     icon?(props: NodeSlot): unknown;
     /** The label. / Подпись. */
     label?(props: NodeSlot): unknown;
+    /**
+     * A mark at the end of the row, always shown (a tag «draft», a counter), as `#suffix` of `TaoListItem`.
+     * Метка в конце строки, видна всегда (метка «черновик», счётчик), как `#suffix` у `TaoListItem`.
+     */
+    suffix?(props: NodeSlot): unknown;
     /** Buttons at the end of the row, shown on hover and focus. / Кнопки в конце строки, видны при наведении и фокусе. */
     actions?(props: NodeSlot): unknown;
 }>();
@@ -575,6 +581,11 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
             <!-- the hidden comma keeps the name and the hint two words for a screen reader («App.vue, changed»)
                  скрытая запятая не даёт скринридеру слить имя и подсказку в одно слово -->
             <span v-if="row.node.hint" class="tao-tree__hint"><span class="tao-sr-only">, </span>{{ row.node.hint }}</span>
+            <!-- asked per row: a row the slot draws nothing for gets no span and no gap (an empty span still holds the
+                 empty text anchors of a fragment, so :empty does not catch it)
+                 спрашиваем для каждой строки: где слот ничего не рисует, нет ни span, ни зазора (пустой span всё равно
+                 держит пустые текстовые якоря фрагмента, и :empty его не ловит) -->
+            <span v-if="$slots.suffix && slotHasContent($slots.suffix(slotProps(row)))" class="tao-tree__suffix"><slot name="suffix" v-bind="slotProps(row)" /></span>
             <span v-if="$slots.actions" class="tao-tree__actions" @click.stop @dblclick.stop @keydown.stop>
                 <slot name="actions" v-bind="slotProps(row)" />
             </span>
@@ -946,6 +957,16 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
 .tao-tree__row--disabled .tao-tree__description,
 .tao-tree__row--disabled .tao-tree__hint {
     color: var(--tao-color-text-disabled);
+}
+
+/* the label (or the hint) takes the free width, so the mark stands at the right edge, as in a list
+   подпись (или подсказка) берёт свободную ширину, поэтому метка стоит у правого края, как в списке */
+.tao-tree__suffix {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tao-space-1);
+    margin-inline-start: var(--tao-space-1);
 }
 
 .tao-tree__actions {

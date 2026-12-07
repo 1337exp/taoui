@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.15.0
+
+A minor: a new slot of TaoTree. Nothing to migrate.
+
+- **`TaoTree` `#suffix`: a mark at the end of the row.** A row could say more only with `hint`, quiet text right after the name, and `#actions`, shown on hover. A state the eye must catch (a «draft» tag, a counter, a warning) is neither: in `hint` it reads as part of the name, and a list beside the tree (`TaoListItem` `#suffix`) shows the same state as a tag at the right edge. `#suffix` gets the slot props of the row (`{ node, level, expanded, selected }`), stands after the label and the hint and before the actions, and is always visible; the label or the hint takes the free width, so the mark keeps to the right edge. A row the slot draws nothing for gets no wrapper and no gap (asked per row with `slotHasContent`). Without the slot nothing changes. Asked by the Storyteller app (the draft of a place looked like a glitch beside the name). `tests/tree.suffix.test.ts`.
+
 ## 6.14.0
 
 A minor: new props of TaoTree and TaoTagInput, a new node field, a new locale string. Nothing to migrate; a locale of your own gets `tagInput.missingText`.
