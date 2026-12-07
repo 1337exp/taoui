@@ -137,7 +137,8 @@
 - **TaoProgress** — static bar (`progress` in %). Percent centered on top, or `showPercentage="right"`; `#left` / `#right` slots are captions, then the percent sits in parentheses on the right. `false` hides it. Width is `minWidth` / `maxWidth`, not the value domain. `shape="ring"` is a circle filling from the top with the percent in the middle (`size`), `wavy` makes its arc a running wave over a flat track, as on Android
 - **TaoScrubber** — play / pause, a slider over time with event marks, a “time / length” label. Does not advance time by itself: drive `v-model` with your own clock
 - **TaoLoader** — the wait whose end is unknown: `variant` `dots` (default) / `ring` / `wavy` / `pulse` / `diamonds`, `tone`, `size` (a number or small / medium / large), says "Loading" to a screen reader (`label`), breathes under reduced motion; `TaoButton loading` wears the same ring
-- **TaoImage** — `<img>` wrapper: fade-in and placeholder. `lazy` turns on native `loading="lazy"`
+- **TaoImage** — `<img>` wrapper: fade-in and placeholder. `lazy` turns on native `loading="lazy"`; `zoomable` opens the picture in `TaoImageViewer` on a click
+- **TaoImageViewer** — one picture over the whole page on a dark ground (`v-model`), fitted to the screen and never stretched; a picture larger than the screen opens to its real size on a click and is dragged about. `caption`; Escape, the cross and a click on the ground close it
 - **TaoIcon** — SVG icons (47 built in, your own via `registerTaoIcons`) or an icon font (see Icons below)
 
 ### Navigation

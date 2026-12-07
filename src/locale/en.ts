@@ -87,6 +87,7 @@ export const localeEn: TaoLocale = {
     dragNumber: { incrementLabel: 'Increase', decrementLabel: 'Decrease' },
     list: { emptyText: 'Nothing here' },
     modal: { closeLabel: 'Close' },
+    imageViewer: { closeLabel: 'Close', zoomInLabel: 'Actual size', zoomOutLabel: 'Fit to screen', openLabel: 'Open the image' },
     docTabs: { label: 'Open documents', closeLabel: 'Close', dirtyLabel: 'unsaved changes' },
     commandPalette: { label: 'Commands', placeholder: 'Type a command…', emptyText: 'No commands found' },
     toolbar: { overflowLabel: 'More' },

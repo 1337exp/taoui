@@ -1436,7 +1436,21 @@ export const propTablesEn = {
         r('lazy', 'boolean', 'false', 'The native loading="lazy"'),
         r('pixelated', 'boolean', 'false', 'image-rendering: pixelated'),
         r('placeholderText', 'string', "'No image available'", 'The text if src is empty or fails'),
+        r('zoomable', 'boolean', 'false', 'A click, Enter or Space opens the picture over the page in TaoImageViewer. The button lies over the picture, the cursor is a magnifier'),
+        r('openLabel', 'string', 'from the locale', 'The name of that button for a screen reader; the alt is added to it'),
       ],
+    },
+    {
+      title: 'TaoImageViewer',
+      rows: [
+        r('v-model', 'boolean', '—', 'Whether the viewer is shown'),
+        r('src', 'string', '—', 'The image address'),
+        r('alt', 'string', "''", 'The alternative text; also the name of the dialog when there is no caption'),
+        r('caption', 'string', "''", 'A line under the picture, seen by everyone'),
+        r('pixelated', 'boolean', 'false', 'image-rendering: pixelated'),
+        r('closeLabel / zoomInLabel / zoomOutLabel', 'string', 'from the locale', 'The names of the buttons: close, actual size, fit to screen'),
+      ],
+      slots: 'close(reason): escape, button, outside. The picture is fitted to the screen and never stretched over its own size. A picture larger than the screen opens to its real size on a click (the point under the pointer stays under it) and is dragged about with a mouse or a finger; a second click fits it back; the magnifier button does the same. The ground is dark in both themes (--tao-image-viewer-bg). Escape, the cross and a click on the ground close it; the page behind is inert, the focus goes back where it was. The texts are the locale section imageViewer.',
     },
   ],
   avatar: [

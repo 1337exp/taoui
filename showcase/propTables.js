@@ -1429,7 +1429,21 @@ export const propTables = {
         r('lazy', 'boolean', 'false', 'Нативный loading="lazy"'),
         r('pixelated', 'boolean', 'false', 'image-rendering: pixelated'),
         r('placeholderText', 'string', "'No image available'", 'Текст, если src пустой или ошибка'),
+        r('zoomable', 'boolean', 'false', 'Клик, Enter или пробел открывают картинку поверх страницы в TaoImageViewer. Кнопка лежит поверх картинки, курсор лупа'),
+        r('openLabel', 'string', 'из локали', 'Имя этой кнопки для скринридера; к нему добавляется alt'),
       ],
+    },
+    {
+      title: 'TaoImageViewer',
+      rows: [
+        r('v-model', 'boolean', '—', 'Показан ли просмотр'),
+        r('src', 'string', '—', 'Адрес картинки'),
+        r('alt', 'string', "''", 'Альтернативный текст; и имя диалога, если подписи нет'),
+        r('caption', 'string', "''", 'Подпись под картинкой, видна всем'),
+        r('pixelated', 'boolean', 'false', 'image-rendering: pixelated'),
+        r('closeLabel / zoomInLabel / zoomOutLabel', 'string', 'из локали', 'Имена кнопок: закрыть, настоящий размер, вписать в экран'),
+      ],
+      slots: 'close(reason): escape, button, outside. Картинка вписана в экран и не растягивается больше своего размера. Картинку больше экрана клик открывает в настоящем размере (точка под указателем остаётся под ним), её можно таскать мышкой или пальцем, второй клик вписывает обратно; то же делает кнопка с лупой. Фон тёмный в обеих темах (--tao-image-viewer-bg). Escape, крестик и клик по фону закрывают; страница за просмотром inert, фокус вернётся на место. Тексты — локаль imageViewer.',
     },
   ],
   avatar: [

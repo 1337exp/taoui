@@ -27,6 +27,7 @@ import TaoSplit from './components/TaoSplit.vue';
 import TaoIcon from './components/TaoIcon.vue';
 import TaoLoader from './components/TaoLoader.vue';
 import TaoImage from './components/TaoImage.vue';
+import TaoImageViewer from './components/TaoImageViewer.vue';
 import TaoCheckbox from './components/TaoCheckbox.vue';
 import TaoTag from './components/TaoTag.vue';
 import TaoTagInput from './components/TaoTagInput.vue';
@@ -127,6 +128,7 @@ export {
     TaoIcon,
     TaoLoader,
     TaoImage,
+    TaoImageViewer,
     TaoCheckbox,
     TaoTag,
     TaoTagInput,

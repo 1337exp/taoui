@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.16.0
+
+A minor: one new component, one new prop and one new section of the locale. Nothing to migrate. An app with its own locale built from the full `TaoLocale` type (not `setTaoLocale` with a few keys) adds the section `imageViewer`.
+
+- **`TaoImageViewer`: one picture over the whole page, to look at it close** (a lightbox). `v-model` shows it, `src`, `alt`, `caption` (a line under the picture), `pixelated`. The picture is fitted to the screen and never stretched over its own size, on a dark ground in both themes (`--tao-image-viewer-bg`). A picture larger than the screen opens to its **real size** on a click, the point under the pointer staying under it, and is **dragged about** with a mouse or a finger; a second click fits it back, and a magnifier button next to the cross does the same from the keyboard (`aria-pressed`). **Escape**, the **cross** and a **click on the ground** close it (`close(reason)`: `escape`, `button`, `outside`); a drag that ends on the ground does not. A modal layer as `TaoModal`: the page behind is inert, its scroll is locked, Tab stays inside, the focus starts on the cross and goes back where it was. The names of the buttons are the new locale section **`imageViewer`** (`closeLabel`, `zoomInLabel`, `zoomOutLabel`, `openLabel`), in English and Russian.
+- **`TaoImage` `zoomable`**: a loaded picture becomes a button (a magnifier cursor, Enter and Space) that opens it in `TaoImageViewer`; its name for a screen reader is `openLabel` with the `alt`. Showcase: `#image`. `tests/imageViewer.test.ts`, plus the guards `ssr` and `reducedMotion`. Asked by the Storyteller app (the portrait of a character, to see it close).
+- **Next step, not done yet:** several pictures with arrows between them (a gallery), zoom by the wheel and by two fingers.
+
 ## 6.15.1
 
 A patch: a fix of TaoTree. Nothing to migrate.

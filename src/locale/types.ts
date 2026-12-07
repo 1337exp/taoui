@@ -129,6 +129,16 @@ export interface TaoLocale {
     dragNumber: { incrementLabel: string; decrementLabel: string };
     list: { emptyText: string };
     modal: { closeLabel: string };
+    /** TaoImageViewer and TaoImage `zoomable`. / TaoImageViewer и TaoImage `zoomable`. */
+    imageViewer: {
+        closeLabel: string;
+        /** Show the picture at its real size. / Показать картинку в настоящем размере. */
+        zoomInLabel: string;
+        /** Fit it to the screen again. / Снова вписать в экран. */
+        zoomOutLabel: string;
+        /** The button over a `zoomable` TaoImage. / Кнопка поверх TaoImage с `zoomable`. */
+        openLabel: string;
+    };
     docTabs: { label: string; closeLabel: string; dirtyLabel: string };
     commandPalette: { label: string; placeholder: string; emptyText: string };
     toolbar: { overflowLabel: string };

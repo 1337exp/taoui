@@ -113,7 +113,7 @@ export const navGroups = [
     id: 'media',
     title: { en: 'Media', ru: 'Медиа' },
     items: [
-      { id: 'image', label: 'TaoImage' },
+      { id: 'image', label: 'TaoImage / Viewer', aliases: ['TaoImage', 'TaoImageViewer', 'lightbox', 'zoom', 'viewer', 'просмотр', 'увеличить', 'лайтбокс'] },
       { id: 'avatar', label: 'TaoAvatar' },
       { id: 'icon', label: 'TaoIcon' },
     ],

@@ -1,5 +1,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue';
+import TaoImageViewer from './TaoImageViewer.vue';
+import { useLocaleText } from '../locale';
 
 defineOptions({ name: 'TaoImage' });
 
@@ -10,6 +12,13 @@ interface Props {
     /** Нативный `loading="lazy"`. По умолчанию выкл — как обычный `<img>`. */
     lazy?: boolean;
     placeholderText?: string;
+    /**
+     * A click (Enter, Space) opens the picture over the whole page in `TaoImageViewer`, at a size to look at it close.
+     * Клик (Enter, пробел) открывает картинку поверх всей страницы в `TaoImageViewer`, чтобы рассмотреть вблизи.
+     */
+    zoomable?: boolean;
+    /** The name of the button that opens it, for a screen reader. / Имя кнопки, которая её открывает, для скринридера. */
+    openLabel?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -18,7 +27,10 @@ const props = withDefaults(defineProps<Props>(), {
     pixelated: false,
     lazy: false,
     placeholderText: 'No image available',
+    zoomable: false,
 });
+const l10n = useLocaleText(props, 'imageViewer');
+const viewing = ref(false);
 
 const emit = defineEmits<{
     load: [];
@@ -43,11 +55,12 @@ function handleError() {
 watch(() => props.src, () => {
     isLoaded.value = false;
     hasError.value = false;
+    viewing.value = false;
 });
 </script>
 
 <template>
-    <div class="tao-image">
+    <div class="tao-image" :class="{ 'tao-image--zoomable': zoomable && isLoaded }">
         <img
             v-if="src && !hasError"
             :class="{ 'tao-image__img--hidden': !isLoaded, 'tao-image__img--pixelated': props.pixelated }"
@@ -59,6 +72,10 @@ watch(() => props.src, () => {
             @load="handleLoad"
             @error="handleError"
         />
+        <template v-if="zoomable && src && isLoaded && !hasError">
+            <button type="button" class="tao-image__open" :aria-label="alt ? `${l10n.openLabel}: ${alt}` : l10n.openLabel" @click="viewing = true"></button>
+            <TaoImageViewer v-model="viewing" :src="src" :alt="alt" :pixelated="pixelated" />
+        </template>
         <template v-if="!src || hasError">
             <slot>
                 <div class="tao-image__placeholder">{{ placeholderText }}</div>
@@ -83,6 +100,22 @@ watch(() => props.src, () => {
     height: 100%;
     object-fit: contain;
     transition: opacity var(--tao-duration-slow) var(--tao-ease-base);
+}
+
+/* the button lies over the whole picture: a click anywhere on it opens the viewer
+   кнопка лежит поверх всей картинки: клик в любом месте открывает просмотр */
+.tao-image__open {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: zoom-in;
+}
+
+.tao-image__open:focus-visible {
+    outline: 2px solid var(--tao-color-accent);
+    outline-offset: -2px;
 }
 
 .tao-image__img--hidden {

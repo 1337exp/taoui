@@ -88,6 +88,7 @@ export const localeRu: TaoLocale = {
     dragNumber: { incrementLabel: 'Увеличить', decrementLabel: 'Уменьшить' },
     list: { emptyText: 'Ничего нет' },
     modal: { closeLabel: 'Закрыть' },
+    imageViewer: { closeLabel: 'Закрыть', zoomInLabel: 'Настоящий размер', zoomOutLabel: 'Вписать в экран', openLabel: 'Открыть картинку' },
     docTabs: { label: 'Открытые документы', closeLabel: 'Закрыть', dirtyLabel: 'есть несохранённые изменения' },
     commandPalette: { label: 'Команды', placeholder: 'Введите команду…', emptyText: 'Команд не найдено' },
     toolbar: { overflowLabel: 'Ещё' },

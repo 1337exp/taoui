@@ -25,6 +25,11 @@ function reducedBlock(file: string): string {
 }
 
 describe('reduced motion of the overlays', () => {
+    it('TaoImageViewer: the fade is off', () => {
+        const block = reducedBlock('src/components/TaoImageViewer.vue');
+        expect(block).toMatch(/\.tao-image-viewer-fade-enter-active,\s*\.tao-image-viewer-fade-leave-active \{\s*transition: none;/);
+    });
+
     it('TaoModal: the fade is off', () => {
         const block = reducedBlock('src/components/TaoModal.vue');
         expect(block).toMatch(/\.tao-modal-fade-enter-active,\s*\.tao-modal-fade-leave-active \{\s*transition: none;/);
