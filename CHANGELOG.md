@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.15.1
+
+A patch: a fix of TaoTree. Nothing to migrate.
+
+- **`TaoTree` `#icon` that draws nothing for a row no longer breaks the tree.** Vue takes a slot that renders only a comment (`v-if` false) for an empty one and draws its fallback, the `TaoIcon` of the node, which for a node without `icon` got no name and threw in its setup: the whole tree did not show. Now the fallback draws the icon only when the node has one, and a row the slot draws nothing for and with no icon of its own gets no wrapper and no gap (asked per row with `slotHasContent`, as `#suffix`). So an avatar for a person and nothing for a group, in one tree. Found by the Storyteller app (characters grouped by role). `tests/tree.icon.test.ts`.
+
 ## 6.15.0
 
 A minor: a new slot of TaoTree. Nothing to migrate.

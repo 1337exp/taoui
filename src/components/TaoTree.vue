@@ -562,9 +562,13 @@ const slotProps = (row: TaoTreeRow): NodeSlot => ({
                 @click.stop="check(row)"
                 @dblclick.stop
             ></span>
-            <span v-if="$slots.icon || row.node.icon" class="tao-tree__icon" aria-hidden="true">
+            <!-- a row the slot draws nothing for (and with no icon of its own) gets no span, as #suffix; the fallback
+                 draws the node's icon only when there is one
+                 строка, для которой слот ничего не рисует (и своей иконки нет), без span, как у #suffix; запасной
+                 вариант рисует иконку узла, только если она есть -->
+            <span v-if="($slots.icon && slotHasContent($slots.icon(slotProps(row)))) || row.node.icon" class="tao-tree__icon" aria-hidden="true">
                 <slot name="icon" v-bind="slotProps(row)">
-                    <TaoIcon :name="row.node.icon!" />
+                    <TaoIcon v-if="row.node.icon" :name="row.node.icon" />
                 </slot>
             </span>
             <!-- with a description the label is two lines: the name and, under it, the description
