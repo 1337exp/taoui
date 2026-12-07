@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.18.0
+
+A minor: one new prop. Nothing to migrate.
+
+- **`TaoListItem` `wrap`: a row that is a sentence wraps instead of an ellipsis.** The title and the description of a row are one line each, cut with an ellipsis: right for a list of names, wrong for a row that says a whole sentence (a note, a warning) in a narrow panel, where the end of the sentence was lost, and a wider window did not help, as the panel keeps its width. With `wrap` both lines wrap (a long word too, `overflow-wrap: anywhere`), and the prefix, the suffix and the action keep to the first line instead of the middle of the row. Without the prop nothing changes. Showcase: `#list`, «A row that is a sentence». `tests/listItem.wrap.test.ts`. Asked by the Storyteller app (the check before a release of the book, in its right panel).
+
 ## 6.17.0
 
 A minor: one new token. Nothing to migrate.

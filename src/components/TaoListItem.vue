@@ -27,6 +27,13 @@ const props = withDefaults(
         tone?: TaoToneName;
         /** `#action` всегда на виду, не только по ховеру. */
         actionAlways?: boolean;
+        /**
+         * The title and the description wrap onto more lines instead of an ellipsis: a row that says a whole sentence (a note,
+         * a warning in a narrow panel). The prefix, the suffix and the action keep to the first line.
+         * Заголовок и подпись переносятся на новые строки вместо многоточия: строка, которая говорит целую фразу (замечание,
+         * предупреждение в узкой панели). Префикс, суффикс и действие держатся первой строки.
+         */
+        wrap?: boolean;
     }>(),
     {
         title: '',
@@ -36,6 +43,7 @@ const props = withDefaults(
         active: false,
         clickable: false,
         actionAlways: false,
+        wrap: false,
     },
 );
 
@@ -77,6 +85,7 @@ function onHitClick(event: MouseEvent) {
                 'tao-list-item--clickable': clickable,
                 'tao-list-item--has-action': hasAction(),
                 'tao-list-item--action-always': actionAlways,
+                'tao-list-item--wrap': wrap,
             },
         ]"
         :aria-current="!clickable && selected ? 'true' : undefined"
@@ -240,6 +249,24 @@ button.tao-list-item__hit:focus-visible {
     line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* a whole sentence: the lines wrap, a long word too, and the marks keep to the first line / целая фраза: строки
+   переносятся, длинное слово тоже, а метки держатся первой строки */
+.tao-list-item--wrap,
+.tao-list-item--wrap .tao-list-item__hit {
+    align-items: flex-start;
+}
+
+.tao-list-item--wrap .tao-list-item__title,
+.tao-list-item--wrap .tao-list-item__description {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.tao-list-item--wrap .tao-list-item__action {
+    padding-top: var(--tao-control-padding-y);
 }
 
 .tao-list-item__suffix {

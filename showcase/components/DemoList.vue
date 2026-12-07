@@ -141,6 +141,20 @@ function removeFile(id) {
       </TaoList>
     </div>
 
+    <h3>{{ tr('A row that is a sentence', 'Строка-фраза') }}</h3>
+    <TaoList class="demo-list-notes" :bordered="false" :label="tr('Notes', 'Замечания')">
+      <TaoListItem
+        wrap
+        :title="tr('Chapter three. The night of the quiet moon', 'Глава третья. Ночь Тихой луны')"
+        :description="tr('Still being written: is it really going into the book? Without wrap the end of this line would be cut off.', 'Ещё пишется: точно в книгу? Без wrap конец этой фразы обрезался бы многоточием.')"
+      >
+        <template #prefix><TaoTag size="small" tone="warning">{{ tr('look', 'глянь') }}</TaoTag></template>
+      </TaoListItem>
+      <TaoListItem :title="tr('The same row without wrap', 'Та же строка без wrap')" :description="tr('Still being written: is it really going into the book? Without wrap the end of this line would be cut off.', 'Ещё пишется: точно в книгу? Без wrap конец этой фразы обрезался бы многоточием.')">
+        <template #prefix><TaoTag size="small" tone="info">{{ tr('note', 'к сведению') }}</TaoTag></template>
+      </TaoListItem>
+    </TaoList>
+
     <div class="code-block">
       <pre><code>&lt;TaoList&gt;
   &lt;TaoListItem
@@ -167,6 +181,11 @@ function removeFile(id) {
 <style scoped>
 .demo-list-size {
   width: 200px;
+  max-width: 100%;
+}
+
+.demo-list-notes {
+  width: 300px;
   max-width: 100%;
 }
 </style>

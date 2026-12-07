@@ -933,6 +933,7 @@ Showcase section: `#list`
 | `clickable` | `boolean` | false | A button row, fires click |
 | `size` | `'small' \| 'medium' \| 'large'` | from the list | Override the list size |
 | `actionAlways` | `boolean` | false | #action is always visible, not only on hover |
+| `wrap` | `boolean` | false | The title and the description wrap instead of an ellipsis: a row that is a sentence (a note, a warning in a narrow panel). The marks keep to the first line |
 
 **Slots, events, notes.** default — the title. #prefix, #description, #suffix, #action (on hover; always on touch).
 

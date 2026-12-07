@@ -861,6 +861,7 @@ export const propTables = {
         r('clickable', 'boolean', 'false', 'Строка-кнопка, шлёт click'),
         r('size', "'small' | 'medium' | 'large'", 'из списка', 'Перебить size списка'),
         r('actionAlways', 'boolean', 'false', '#action всегда виден, не только по ховеру'),
+        r('wrap', 'boolean', 'false', 'Заголовок и подпись переносятся вместо многоточия: строка-фраза (замечание, предупреждение в узкой панели). Метки у первой строки'),
       ],
       slots: 'default — заголовок. #prefix, #description, #suffix, #action (по ховеру; на таче всегда).',
     },
