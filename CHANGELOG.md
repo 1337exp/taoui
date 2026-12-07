@@ -4,7 +4,7 @@
 
 A minor: one new token. Nothing to migrate.
 
-- **`TaoWorkbench`: `--tao-workbench-block-bg`, the ground of its blocks** (the workspace and the panels: `light-dark(--tao-color-bg, --tao-color-bg 55% with black)`, as before, now a token set on the workbench). What lies on a block and needs a ground of its own takes it, so it is the same colour as the block under it: a sticky toolbar over a text that scrolls under it, a sticky head of a list. Before, such a thing had to copy the expression or take a colour that is not the block's (`--tao-color-surface-raised`, the colour of a popup, a lighter box in the dark theme). TaoEditor 0.8.1 takes it for its `sticky` toolbar. Asked by the Storyteller app (the toolbar of a chapter looked like a different component from the rest of the page).
+- **`TaoWorkbench`: `--tao-workbench-block-bg`, the ground of its blocks** (the workspace and the panels: `light-dark(--tao-color-bg, --tao-color-bg 55% with black)`, as before, now a token set on the workbench). What lies on a block and needs a ground of its own takes it, so it is the same colour as the block under it: a sticky toolbar over a text that scrolls under it, a sticky head of a list. Before, such a thing had to copy the expression or take a colour that is not the block's (`--tao-color-surface-raised`, the colour of a popup, a lighter box in the dark theme). So the `sticky` toolbar of TaoEditor 0.8.1 on a block: `--te-sticky-bg: var(--tao-workbench-block-bg)`. Asked by the Storyteller app (the toolbar of a chapter looked like a different component from the rest of the page).
 
 ## 6.16.0
 

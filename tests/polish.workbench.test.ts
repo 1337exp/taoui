@@ -127,6 +127,8 @@ describe('TaoWorkbench look', () => {
     it('the chrome and the blocks are chosen by the theme: white blocks on a grey chrome in light, darker blocks in dark', () => {
         const css = source('src/components/TaoWorkbench.vue');
         expect(css).toMatch(/background-color: light-dark\(color-mix\(in srgb, var\(--tao-color-bg\) 93%, var\(--tao-color-text-strong\)\), var\(--tao-color-bg\)\)/);
-        expect(css).toMatch(/background: light-dark\(var\(--tao-color-bg\), color-mix\(in srgb, var\(--tao-color-bg\) 55%, black\)\)/);
+        // the ground of the blocks is a token, so what lies on them can take it (a sticky bar) / фон блоков — токен
+        expect(css).toMatch(/--tao-workbench-block-bg: light-dark\(var\(--tao-color-bg\), color-mix\(in srgb, var\(--tao-color-bg\) 55%, black\)\)/);
+        expect(css).toMatch(/background: var\(--tao-workbench-block-bg\);/);
     });
 });
